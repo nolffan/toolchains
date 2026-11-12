@@ -49,13 +49,41 @@ four compiler executables exist before it starts.
 About 1,095 MB in all.
 
 Which revision built which retail binary, and the evidence for each, is in
-[`COMPILERS.md`](COMPILERS.md).
+each game's own `progress/COMPILERS.md` (nolfsrc's for NOLF, nolf2src's,
+cjacksrc's, avp2src's, tron20src's and dfsrc's). lithtools keeps the same
+for each tool in its notes (for example `legacy/talon/progress/TProcessor_map.md`).
 
 `build/env.sh` is the one place these paths are spelled; it fails with a
 clear message if `msvc-6.00-9782` is missing, and `run_icl` does the same for
 `icl-4.0`. The revisions are not interchangeable: each binary is compiled
 with the revision its original was built with, and a different one produces
 different (though working) code.
+
+## Driver banners and back ends
+
+| Directory | Driver banner | c2.dll (back end) | Era |
+|---|---|---|---|
+| `msvc-5.00-7303/` | 11.00.7303 (c1xx 11.00.7307) | c2.exe **11.00.7303**, link 5.10.7303 | VC5 + VS97 SP3 (lithrez.exe, TProcessor.exe: no Rich header, linker 5.10) |
+| `msvc-7.00-9466/` | 13.00.9466 | **13.00.9466** | VS.NET 2002 RTM |
+| `msvc-7.10-3077/` | 13.10.3077 | **13.10.3077** | VS.NET 2003 RTM |
+| `msvc-6.00-8168/` | 12.00.8168 | **12.00.8168** | VC6 RTM |
+| `msvc-6.00-8447/` | 12.00.8168 | **12.00.8447** | VC6 SP3 |
+| `msvc-6.00-8799/` | 12.00.8804 | **12.00.8799** | VC6 SP4 |
+| `msvc-6.00-8966/` | 12.00.8804 | **12.00.8966** | VC6 SP5 |
+| `msvc-6.00-9044/` | 12.00.8804 | **13.00.9044** (Rich: build 9044) | VC6 SP5 + Processor Pack |
+| `msvc-6.00-9782/` | 12.00.8804 | **12.00.9782** | VC6 SP6 (the default) |
+| `icl-2.4/` | Intel C/C++ 2.4 build P98012 | -- | 1998 |
+| `icl-4.0/` | Intel C/C++ 4.0 build 99100 | -- | 1999 |
+| `icl-4.5/` | Intel C/C++ 4.5 build 00015 | -- | 2000 |
+| `icl-5.0.1/` | Intel C++ 5.0.1 build 010525Z | -- | 2001 |
+| `icl-6.0.078/` | Intel C++ 6.0 build 020321Z | -- | 2002 |
+| `icl-8.0.046/` | Intel C++ 8.0 build 20040211Z | -- | 2004 |
+| `icl-9.0.022/` | Intel C++ 9.0 build 20050809Z | -- | 2005 |
+
+The driver banner lies: `cl.exe` is often an older stub in front of newer
+compiler DLLs. The **c2.dll version is the one the Rich header records** and
+the one that decides codegen -- check it, not the banner. Each game's
+`build/env.sh` selects the tree.
 
 ## Where each tree comes from
 
