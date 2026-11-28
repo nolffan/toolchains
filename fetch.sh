@@ -30,6 +30,8 @@ VS6SP3_URL='https://archive.org/download/msvs6sp3/Microsoft%20Visual%20Studio%20
 VS6SP3_SHA=92122f31beb62d99eb6a0545f5af0366caaa940b46515cd393ca15fe03741814
 TECHNET_URL='https://archive.org/download/ms-technet-tnsb9908/TNSB9908.iso'
 TECHNET_SHA=f3eefbd0b7d7958a44ef63c2bb28bcf75ef8d5adcd2e65082f54fb399004a928
+VS6SP4_URL='https://archive.org/download/X05-86594/2000-08_X05-86594_X05-86829_vs6sp4.7z'
+VS6SP4_SHA=d67c8795c59fcbf0d67c468cb747bc28a9f15cb88a532896c1449e1e6da7251a
 VS6SP5_URL='https://archive.org/download/vs6sp5/vs6sp5.exe'
 VS6SP5_SHA=10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604
 # Visual C++ 5.0 Enterprise Edition CD 1 (1997) and Visual Studio 97 Service
@@ -108,6 +110,7 @@ declare -A TREE_SHA=(
     [msvc-6.00-9782]=78ff2ccc2c2c5f9e38cb0155811672b0a4de56f1e673ef779442ce4e89d93edb
     [msvc-6.00-8168]=17b81cd04ffa07047450a2f6c706f51f76b1610f30835e12e25d0b742b2c986a
     [msvc-6.00-8447]=a395f322bc376675f232fdf54d127b38f40383571715e968ecf7343bebf2890e
+    [msvc-6.00-8799]=01a57583a0fcfddde94d7d823c56b2df3976a4bff0bcaaf3dfe17d28f39d1ec4
     [msvc-6.00-8966]=43aa462a12e7dfc72055ee8253a11a995d8c092f61a2ccc2985bb1150d39a3ca
     [msvc-6.00-9044]=41ba040bfa329c9d33d780b38cf99b2b976e05391961e702ff879c247ec59793
     [dxsdk-8.1]=f086a340ad92e84b0e28325088c47247ae4048467e5cee6208cb396028c17df8
@@ -124,12 +127,13 @@ declare -A TREE_SHA=(
     [maya-3.0-devkit]=f48a4cff2fdd7d940376ed22ece6f7657e00d13fd0a77aa3efaad8bd9b392f88
     [maya-4.0-devkit]=a8c95d7e5bd252520ee8a3f5354a5390e894fbc983b62a5082a3651d514d3581
 )
-ALL=(msvc-5.00-7303 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8966 msvc-6.00-9044 dxsdk-8.1 dxsdk-9.0 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maya-3.0-devkit maya-4.0-devkit)
+ALL=(msvc-5.00-7303 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 dxsdk-8.1 dxsdk-9.0 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maya-3.0-devkit maya-4.0-devkit)
 # What each tree's build needs beyond curl, sha256sum and python3.
 declare -A NEEDS=(
     [msvc-5.00-7303]="bsdtar cabextract"
     [msvc-7.10-3077]="bsdtar 7z cabextract unar unshield" [msvc-6.00-9782]="" [msvc-6.00-8168]="bsdtar 7z cabextract unar unshield"
-    [msvc-6.00-8447]="bsdtar 7z cabextract unar unshield" [msvc-6.00-8966]="bsdtar 7z cabextract unar unshield"
+    [msvc-6.00-8447]="bsdtar 7z cabextract unar unshield" [msvc-6.00-8799]="bsdtar 7z cabextract unar unshield"
+    [msvc-6.00-8966]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-9044]="bsdtar 7z cabextract unar unshield" [dxsdk-8.1]="7z" [dxsdk-9.0]="" [icl-4.0]="7z unar unshield"
     [icl-4.5]="7z cabextract unar unshield" [icl-5.0.1]="unshield" [icl-6.0.078]="7z unshield" [icl-8.0.046]="7z"
     [icl-9.0.022]="7z" [directmusic-5.3.1.904]="7z cabextract"
@@ -288,6 +292,38 @@ build_8447() {
     chmod -R u+w "$out"
     rm -rf "$x"
 }
+# VC6 SP4 (front end 12.00.8804, back end c2 12.00.8799): the SP3 tree with
+# Service Pack 4's English VC98 files laid over it, from the pressed SP4 disc
+# (August 2000, X05-86594: a 7z of a raw MDF image of 2448-byte sectors). The
+# disc keeps the files uncompressed (enu/vc98/...) and the new back end as
+# enu/os/system/msvcep.dll, which setup installs as VC98/BIN/C2.DLL. A
+# verified SP3 tree already here is copied rather than built again.
+build_8799() {
+    local out="$1" x="$WORK/sp4" d
+    if [ -d "$TC/msvc-6.00-8447" ] && [ "$(tree_sha "$TC/msvc-6.00-8447")" = "${TREE_SHA[msvc-6.00-8447]}" ]; then
+        cp -a "$TC/msvc-6.00-8447" "$out"
+    else
+        build_8447 "$out"
+    fi
+    fetch vs6sp4.7z "$VS6SP4_URL" "$VS6SP4_SHA"
+    mkdir -p "$x/files"
+    7z x -y -o"$x" "$DL/vs6sp4.7z" '*/image/vs6sp4.mdf' >/dev/null
+    iso_raw2448 "$x"/*/image/vs6sp4.mdf "$x/sp4.iso"
+    python3 -I "$TC/iso.py" x "$x/sp4.iso" "$x/files" enu/ >/dev/null
+    chmod -R u+w "$x"
+    lowercase "$x/files/enu"
+    [ -f "$x/files/enu/os/system/msvcep.dll" ] || die "the SP4 disc has no msvcep.dll"
+    [ -d "$x/files/enu/vc98/bin" ] || die "the SP4 disc has no vc98/bin"
+    for d in "${VC_DIRS[@]}"; do
+        d=$(printf '%s' "$d" | tr '[:upper:]' '[:lower:]')
+        [ -d "$x/files/enu/vc98/$d" ] && cp -a "$x/files/enu/vc98/$d/." "$out/${d^^}/"
+    done
+    long_names "$out/INCLUDE"
+    cp "$x/files/enu/os/system/msvcep.dll" "$out/BIN/c2.dll"
+    chmod -R u+w "$out"
+    rm -rf "$x"
+}
+
 # VC6 SP5 (front end 12.00.8804, back end c2 12.00.8966): the SP3 tree with
 # Service Pack 5's VC98 files laid over it. SP5 is cumulative and carries its
 # new back end the way the TechNet SP3 does, as msvcep.dll beside the
@@ -722,6 +758,7 @@ build() {
         msvc-6.00-9782) build_9782 "$tmp" ;;
         msvc-6.00-8168) build_8168 "$tmp" ;;
         msvc-6.00-8447) build_8447 "$tmp" ;;
+        msvc-6.00-8799) build_8799 "$tmp" ;;
         msvc-6.00-8966) build_8966 "$tmp" ;;
         msvc-6.00-9044) build_9044 "$tmp" ;;
         dxsdk-8.1)      build_dxsdk81 "$tmp" ;;
@@ -751,7 +788,7 @@ for a in "$@"; do
     case "$a" in
         --force) FORCE=1 ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        msvc-5.00-7303|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8966|msvc-6.00-9044|dxsdk-8.1|dxsdk-9.0|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maya-3.0-devkit|maya-4.0-devkit)
+        msvc-5.00-7303|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|dxsdk-8.1|dxsdk-9.0|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maya-3.0-devkit|maya-4.0-devkit)
             targets+=("$a") ;;
         *) die "unknown argument: $a (try --help)" ;;
     esac
