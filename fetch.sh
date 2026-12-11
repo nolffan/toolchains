@@ -4,7 +4,7 @@
 #   bash toolchain/fetch.sh [--force] [msvc-5.00-7303] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
 #                           [msvc-6.00-8966] [msvc-6.00-9044] [dxsdk-8.1] [dxsdk-9.0] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
 #                           [icl-8.0.046] [icl-9.0.022] [directmusic-5.3.1.904]
-#                           [maxsdk-3.0] [maxsdk-4.0] [maya-3.0-devkit] [maya-4.0-devkit]
+#                           [maxsdk-3.0] [maxsdk-4.0] [maya-1.0-devkit] [maya-3.0-devkit] [maya-4.0-devkit]
 #
 # `make toolchain` runs this in the build container, which has every tool it
 # needs (curl, bsdtar, 7z, cabextract, unar, unshield, python3). With no names
@@ -85,7 +85,8 @@ ICL5_LIC_URL="$ICL5_DIR/WINDOW~1.LIC"
 ICL5_LIC_SHA=c7af001728c3e53c6e945120fb80ba347d9cd78a697a2a2776419f45bd7d09ad
 # The 3ds Max 3 and 4 SDKs and the Maya 3.0 and 4.0 developer kits, for the
 # LithTech plug-ins built against them (talon: AvP2 Tools Update 2's
-# *30/*40 exporters). The Max SDKs are archive.org's copies of the SDK
+# *30/*40 exporters), and the Maya 1.0 (for Windows NT, API 101) kit, for
+# AvP2 v1.0's LithMayaExport.mll (1999). The Max SDKs are archive.org's copies of the SDK
 # folders (3.0 as shipped; 4.0 from the 4.2 SDK, see build_maxsdk40); the
 # Maya kits are the "Developer Include Files" and "Developer Libraries"
 # file groups of the Windows install CDs.
@@ -93,6 +94,8 @@ MAXSDK30_URL='https://archive.org/download/3d-studio-max-sdks/Max3sdk.zip'
 MAXSDK30_SHA=a2c3419fad899410cf35cff1291f4b3d693e83bede8f859b2f26982982a54c14
 MAXSDK42_URL='https://archive.org/download/maxsdk-4.2.0.85/maxsdk.zip'
 MAXSDK42_SHA=731b0a01d48f0a2053a0fd5c69fe5a9e5d8dcf00e72621f88436804f6e4cc14c
+MAYA10_URL='https://archive.org/download/maya_1.0/maya_1.0.iso'
+MAYA10_SHA=fcc03081aaf0f43e14e4d5a59a2de774e643dd4aa30be9f11ec5a5e096d2952b
 MAYA30_URL='https://archive.org/download/maya_30/maya30.iso'
 MAYA30_SHA=1de79a8159ad2cca9705920298b2f7852a81848df538aaf6384df3b4dbc9216b
 MAYA40_URL='https://archive.org/download/maya40/maya40.iso'
@@ -124,10 +127,11 @@ declare -A TREE_SHA=(
     [directmusic-5.3.1.904]=f9ebf333a683b7c9e7df7b94ab7351a38a8f5e1eab72468899d6be199623a1be
     [maxsdk-3.0]=8e3eaf80b7d08568c0844d5245526d19493c61c9369d02b6be208b521532b9be
     [maxsdk-4.0]=612a2e56a1970c535ef6a97c03e83b9e3ac59ad9bde04fba798b6cad52c69af1
+    [maya-1.0-devkit]=ef34543d44b4e92ee793f10171da29a5c4d3e2d1b4596e048aa00d8eb1f51a4b
     [maya-3.0-devkit]=f48a4cff2fdd7d940376ed22ece6f7657e00d13fd0a77aa3efaad8bd9b392f88
     [maya-4.0-devkit]=a8c95d7e5bd252520ee8a3f5354a5390e894fbc983b62a5082a3651d514d3581
 )
-ALL=(msvc-5.00-7303 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 dxsdk-8.1 dxsdk-9.0 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maya-3.0-devkit maya-4.0-devkit)
+ALL=(msvc-5.00-7303 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 dxsdk-8.1 dxsdk-9.0 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
 # What each tree's build needs beyond curl, sha256sum and python3.
 declare -A NEEDS=(
     [msvc-5.00-7303]="bsdtar cabextract"
@@ -137,7 +141,7 @@ declare -A NEEDS=(
     [msvc-6.00-9044]="bsdtar 7z cabextract unar unshield" [dxsdk-8.1]="7z" [dxsdk-9.0]="" [icl-4.0]="7z unar unshield"
     [icl-4.5]="7z cabextract unar unshield" [icl-5.0.1]="unshield" [icl-6.0.078]="7z unshield" [icl-8.0.046]="7z"
     [icl-9.0.022]="7z" [directmusic-5.3.1.904]="7z cabextract"
-    [maxsdk-3.0]="" [maxsdk-4.0]="" [maya-3.0-devkit]="unshield" [maya-4.0-devkit]="unshield"
+    [maxsdk-3.0]="" [maxsdk-4.0]="" [maya-1.0-devkit]="unshield" [maya-3.0-devkit]="unshield" [maya-4.0-devkit]="unshield"
 )
 
 die() { echo "toolchain: $*" >&2; exit 1; }
@@ -772,6 +776,7 @@ build() {
         directmusic-5.3.1.904) build_directmusic "$tmp" ;;
         maxsdk-3.0)     build_maxsdk30 "$tmp" ;;
         maxsdk-4.0)     build_maxsdk40 "$tmp" ;;
+        maya-1.0-devkit) build_mayadevkit "$tmp" maya_1.0.iso "$MAYA10_URL" "$MAYA10_SHA" DATA1.CAB ;;
         maya-3.0-devkit) build_mayadevkit "$tmp" maya30.iso "$MAYA30_URL" "$MAYA30_SHA" MAYA ;;
         maya-4.0-devkit) build_mayadevkit "$tmp" maya40.iso "$MAYA40_URL" "$MAYA40_SHA" "" ;;
     esac
@@ -788,7 +793,7 @@ for a in "$@"; do
     case "$a" in
         --force) FORCE=1 ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        msvc-5.00-7303|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|dxsdk-8.1|dxsdk-9.0|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maya-3.0-devkit|maya-4.0-devkit)
+        msvc-5.00-7303|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|dxsdk-8.1|dxsdk-9.0|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
             targets+=("$a") ;;
         *) die "unknown argument: $a (try --help)" ;;
     esac

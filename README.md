@@ -32,6 +32,7 @@ four compiler executables exist before it starts.
 | `dxsdk-9.0/` | Microsoft DirectX 9.0 SDK (December 2002): `Include/`, `Lib/` and `dxreadme.htm` | Tron 2.0's engine: `d3d9.h`, and the static `d3dx9.lib` its `Lithtech.exe` links (D3D_SDK_VERSION 31; its objects' compilers, cl 13.00.9178, 13.10.2067 and masm 6.14.8444, are the engine's Rich header's) | 30 MB |
 | `maxsdk-3.0/` | 3ds Max 3 SDK: `include/`, `lib/` (`MAX_RELEASE` 3000, API 7) | talon: the LithTech 3ds Max plug-ins' `*30` builds (AvP2 Tools Update 2) | 6.7 MB |
 | `maxsdk-4.0/` | 3ds Max 4 SDK, from the 4.2 SDK: `include/`, `lib/` (`MAX_RELEASE` 4000, API 8) | talon: the 3ds Max plug-ins' `*40` builds | 8.0 MB |
+| `maya-1.0-devkit/` | Maya 1.0 for Windows NT developer kit: `include/`, `lib/` (`MAYA_API_VERSION` 101) | talon: AvP2 v1.0's Maya model exporter, `LithMayaExport.mll` (1999; its exported `MApiVersion` is "101") | 9.4 MB |
 | `maya-3.0-devkit/` | Maya 3.0 developer kit: `include/`, `lib/` (`MAYA_API_VERSION` 300) | talon: the LithTech Maya plug-ins' `*30` builds | 7.3 MB |
 | `maya-4.0-devkit/` | Maya 4.0 developer kit: `include/`, `lib/` (`MAYA_API_VERSION` 400) | talon: the Maya plug-ins' `*40` builds | 7.5 MB |
 | `icl-4.0/` | Intel C/C++ Compiler 4.0 for Windows (build 99100): `BIN/icl.exe` and its companions, `INCLUDE/`, `LIB/` | `d3d.ren` | 5.4 MB |
@@ -42,7 +43,7 @@ four compiler executables exist before it starts.
 | `icl-9.0.022/` | Intel C++ Compiler 9.0 (build 20050809Z), same layout | candidates for testing, not used by the build | 37 MB |
 | `directmusic-5.3.1.904/` | Microsoft DirectMusic from DirectX 9.0c: `dmband`, `dmcompos`, `dmime`, `dmloader`, `dmscript`, `dmstyle`, `dmsynth`, `dmusic`, `dswave`.dll, with `SHA256SUMS`. File versions 5.3.1.904 (`dmime`, `dmusic`) and 5.3.0.900 (the rest); the directory is named after the newest | not a compiler: the modern build installs them in the game directory, renamed `ms_<name>.dll`, so the music plays under Wine and Proton without winetricks (nolfsrc `src/modern/directmusic/README.md`) | 0.7 MB |
 
-About 1,080 MB in all.
+About 1,090 MB in all.
 
 Which revision built which retail binary, and the evidence for each, is in
 [`COMPILERS.md`](COMPILERS.md).
@@ -66,6 +67,7 @@ different (though working) code.
 | `dxsdk-9.0` | `Include/`, `Lib/` and `dxreadme.htm` from the DirectX 9.0 SDK, `dx9sdk.exe` ([archive.org](https://archive.org/details/dx9sdk)), a self-extracting zip; names as shipped. The 9.0a and 9.0b SDKs ([dx90asdk](https://archive.org/details/dx90asdk), [dx90bsdk](https://archive.org/details/dx90bsdk); IExpress packages around the same kind of zip) ship the same 209 `Include/` and `Lib/` files, byte for byte, so the tree is any of the three. |
 | `maxsdk-3.0` | `Max3sdk/Include` and `Max3sdk/lib` from `Max3sdk.zip` in archive.org's [3D Studio Max SDKs](https://archive.org/details/3d-studio-max-sdks); folder names lower-cased, files as shipped. Its Character Studio headers (`phyexp.h`, `bipexp.h`) are not in it. |
 | `maxsdk-4.0` | No copy of the 4.0 SDK has turned up: `maxsdk/Include` and `maxsdk/Lib` of the 4.2 SDK ([archive.org](https://archive.org/details/maxsdk-4.2.0.85), `maxsdk.zip`), which keeps 4.0's plug-in API (`MAX_API_NUM` 8; 4.x plug-ins are binary compatible), with `plugapi.h`'s `MAX_RELEASE` put back from 4200 to 4.0's 4000, the value a plug-in's `LibVersion()` reports, and the headers' `INT_PTR`/`UINT_PTR` spelled `int`/`unsigned int`, as the Platform SDK the 4.2 libraries were built with defines them (VC6's `basetsd.h` has `long`, which mangles differently from `core.lib`'s exports; the SDK's own `udmia64.h` does the same with `INT_PTR_MSVC70`). No Character Studio headers either. |
+| `maya-1.0-devkit` | The "Developer Include Files" and "Developer Libraries" file groups of the InstallShield cabinet (`DATA1.CAB`, at the root) on the Maya 1.0 for Windows NT CD ([archive.org](https://archive.org/details/maya_1.0), `maya_1.0.iso`), as `include/maya/` and `lib/`, as for 3.0. Only `DATA1.CAB` is read from the ISO. The CD's `MAYA_API_VERSION` is 101 (`Mtypes.h`). |
 | `maya-3.0-devkit` | The "Developer Include Files" and "Developer Libraries" file groups of the InstallShield cabinet (`MAYA/DATA1.CAB`) on the Maya 3.0 Unlimited Windows CD ([archive.org](https://archive.org/details/maya_30)), as `include/maya/` (as Maya installs them: they `#include <maya/...>`) and `lib/`. |
 | `maya-4.0-devkit` | The same file groups of the Maya 4.0 Windows CD's `DATA1.CAB` ([archive.org](https://archive.org/details/maya40)). |
 | `msvc-6.00-9782` | The portable VC6 SP6 tree at [github.com/itsmattkc/MSVC600](https://github.com/itsmattkc/MSVC600), pinned to commit `001c4baf`. |
