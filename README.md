@@ -2,7 +2,7 @@
 
 The build runs the original 2000-era Windows compilers under Wine, inside
 the build container. They are not redistributable, so this directory is
-gitignored except for this file, `fetch.sh` and `msi.py`, which assemble it
+gitignored except for this file, `fetch.sh`, `msi.py` and `is3.py`, which assemble it
 from public copies of the original media:
 
 ```sh
@@ -35,6 +35,7 @@ four compiler executables exist before it starts.
 | `maya-1.0-devkit/` | Maya 1.0 for Windows NT developer kit: `include/`, `lib/` (`MAYA_API_VERSION` 101) | talon: AvP2 v1.0's Maya model exporter, `LithMayaExport.mll` (1999; its exported `MApiVersion` is "101") | 9.4 MB |
 | `maya-3.0-devkit/` | Maya 3.0 developer kit: `include/`, `lib/` (`MAYA_API_VERSION` 300) | talon: the LithTech Maya plug-ins' `*30` builds | 7.3 MB |
 | `maya-4.0-devkit/` | Maya 4.0 developer kit: `include/`, `lib/` (`MAYA_API_VERSION` 400) | talon: the Maya plug-ins' `*40` builds | 7.5 MB |
+| `icl-2.4/` | Intel C/C++ Compiler 2.4 for Win32 (build P98012, January 1998), the plug-in for Visual C++ 4.x/5.0: `BIN/icl.exe`, `mcpcom.exe`, `xilink.exe`, `INCLUDE/`, `LIB/` (with Intel's `libm.lib`/`libmmt.lib`) | talon: the own code of `TProcessor.exe` (1998), and its math library | 4.9 MB |
 | `icl-4.0/` | Intel C/C++ Compiler 4.0 for Windows (build 99100): `BIN/icl.exe` and its companions, `INCLUDE/`, `LIB/` | `d3d.ren` | 5.4 MB |
 | `icl-4.5/` | Intel C/C++ Compiler 4.5 (build 00015), same layout | candidates for testing, not used by the build | 6.4 MB |
 | `icl-5.0.1/` | Intel C++ Compiler 5.0.1 for 32-bit applications (build 010525Z), same layout | candidates for testing, not used by the build | 14 MB |
@@ -43,7 +44,7 @@ four compiler executables exist before it starts.
 | `icl-9.0.022/` | Intel C++ Compiler 9.0 (build 20050809Z), same layout | candidates for testing, not used by the build | 37 MB |
 | `directmusic-5.3.1.904/` | Microsoft DirectMusic from DirectX 9.0c: `dmband`, `dmcompos`, `dmime`, `dmloader`, `dmscript`, `dmstyle`, `dmsynth`, `dmusic`, `dswave`.dll, with `SHA256SUMS`. File versions 5.3.1.904 (`dmime`, `dmusic`) and 5.3.0.900 (the rest); the directory is named after the newest | not a compiler: the modern build installs them in the game directory, renamed `ms_<name>.dll`, so the music plays under Wine and Proton without winetricks (nolfsrc `src/modern/directmusic/README.md`) | 0.7 MB |
 
-About 1,090 MB in all.
+About 1,095 MB in all.
 
 Which revision built which retail binary, and the evidence for each, is in
 [`COMPILERS.md`](COMPILERS.md).
@@ -71,6 +72,7 @@ different (though working) code.
 | `maya-3.0-devkit` | The "Developer Include Files" and "Developer Libraries" file groups of the InstallShield cabinet (`MAYA/DATA1.CAB`) on the Maya 3.0 Unlimited Windows CD ([archive.org](https://archive.org/details/maya_30)), as `include/maya/` (as Maya installs them: they `#include <maya/...>`) and `lib/`. |
 | `maya-4.0-devkit` | The same file groups of the Maya 4.0 Windows CD's `DATA1.CAB` ([archive.org](https://archive.org/details/maya40)). |
 | `msvc-6.00-9782` | The portable VC6 SP6 tree at [github.com/itsmattkc/MSVC600](https://github.com/itsmattkc/MSVC600), pinned to commit `001c4baf`. |
+| `icl-2.4` | The update installer `ICC98012.EXE` (SHA-256 `510e2f2584c78371dfc08b2669ca29318ae839f86b06073ac1498f649d75cbc2`) on Intel's Developer Insight CD of August 1998, disc 3 ([archive.org](https://archive.org/details/intel-developer-insight-august-1998-1), `DESIGN/PERFTOOL/ICL24/EXES/`), fetched alone from inside the ISO. It is an InstallShield Launcher SE self-extractor around two InstallShield 3 archives; `is3.py` unpacks them (PKWARE DCL "implode"), so no setup runs. `icl/bin`, `icl/include` and `icl/lib` become `BIN/INCLUDE/LIB`, and `shared/`'s math libraries go in `LIB/` too. Unmodified: it has no licence check. Setup would also write `-Qvc5` to an `icl.cfg` when Visual C++ 5.0 is installed; there is no `icl.cfg` here. |
 | `icl-4.0` | Intel's evaluation release ([archive.org](https://archive.org/details/intel-c-compilers)): the RAR holds an InstallShield setup whose `data1.cab` has the compiler's file groups (`Compiler_Bin_Files`, `Compiler_Include_files`, `Compiler_Lib_files_*`, and `Msvcrt.dll`). The evaluation's licence check is disabled by one byte, as the archive's own `$ICL.COM` describes: `icl.exe` offset `0xA8D0`, `0x55` -> `0xC3`. `icl.exe.orig` is the unmodified file. It runs against `msvc-6.00-8168`'s headers and libraries. |
 | `icl-4.5` | The evaluation installer `c45eval.exe` from the "Программисту 2001" compilation CD, disc 2 ([archive.org](https://archive.org/details/programmer-2001-disc-2)), fetched alone from inside the ISO. It unpacks like 4.0's (`compiler/icc/data1.cab`). The 30-day trial is one call in `icl.exe`'s `main` (offset `0x205A`), which also builds the evaluation watermark that `mcpcom` would embed in every object (`-mP2OPT_embed_string=`); it becomes `mov al,1` (`e8 d1 78 00 00` -> `b0 01 90 90 90`), so neither happens. The patch on the CD (`crack.exe`) is not used: it jumps over the argument parser too, and its compiler sees no files. `icl.exe.orig` is the unmodified file. |
 | `icl-5.0.1` | The IA-32 compiler cabinet (`compiler/icl/data1.cab`) of the 5.0.1 release from the "C++ Последние версии" compilation CD ([archive.org](https://archive.org/details/latest-versions-of-c)), fetched alone from inside the ISO and unpacked like 4.0's, with the release's licence file (`WINDOW~1.LIC`) in `BIN/` as `intel.lic`; `icl.exe` is unmodified. 5.0.1 is the free update that replaces 5.0 when installed; 5.0 itself is still wanted. |

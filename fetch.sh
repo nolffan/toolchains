@@ -2,7 +2,7 @@
 # Assemble toolchain/ from public copies of the original compiler media.
 #
 #   bash toolchain/fetch.sh [--force] [msvc-5.00-7303] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
-#                           [msvc-6.00-8966] [msvc-6.00-9044] [dxsdk-8.1] [dxsdk-9.0] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
+#                           [msvc-6.00-8966] [msvc-6.00-9044] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
 #                           [icl-8.0.046] [icl-9.0.022] [directmusic-5.3.1.904]
 #                           [maxsdk-3.0] [maxsdk-4.0] [maya-1.0-devkit] [maya-3.0-devkit] [maya-4.0-devkit]
 #
@@ -71,6 +71,11 @@ ICL8_URL="$ICL_ITEM/Intel%20C%2B%2B%20Compiler.ver.8.0.046.English.zip"
 ICL8_SHA=0f03ac30d5c09410e197583212178bb84ff958013a69f761e5be361784620437
 ICL9_URL="$ICL_ITEM/Intel%20C%2B%2B%20Compiler.ver.9.0.022.English.zip"
 ICL9_SHA=914b82108181c1cf56a76ddb64c178ded66045c4013cd577e86a662b7e143dfa
+# Intel C/C++ 2.4 (build P98012, January 1998): the update installer
+# ICC98012.EXE on Intel's Developer Insight CD of August 1998, disc 3,
+# fetched alone from inside the ISO.
+ICL24_URL='https://archive.org/download/intel-developer-insight-august-1998-1/Intel_Developer_Insight_August_1998_3.iso/DESIGN%2FPERFTOOL%2FICL24%2FEXES%2FICC98012.EXE'
+ICL24_SHA=510e2f2584c78371dfc08b2669ca29318ae839f86b06073ac1498f649d75cbc2
 # Intel C/C++ 4.5 and 5.0.1 come from two Russian compilation CDs; archive.org
 # serves single files out of their ISOs, so only the compiler is downloaded.
 ICL45_DIR='https://archive.org/download/programmer-2001-disc-2/%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%81%D1%82%D1%83%202001%20%D0%B4%D0%B8%D1%81%D0%BA%202.iso/C/Intel%20C%20Plus%20Plus%20Compiler%20v4.5'
@@ -118,6 +123,7 @@ declare -A TREE_SHA=(
     [msvc-6.00-9044]=41ba040bfa329c9d33d780b38cf99b2b976e05391961e702ff879c247ec59793
     [dxsdk-8.1]=f086a340ad92e84b0e28325088c47247ae4048467e5cee6208cb396028c17df8
     [dxsdk-9.0]=e6e801bed8c67a6b15ab6154b2a3b4b830fb9df7a3ec612ee0cc6074f81992ea
+    [icl-2.4]=a1a5956d4e1f19abd127ca6e0ef9e384ebef7df85adfc286cd77e87f5423ef7a
     [icl-4.0]=0355308ba40347b1ec7d75ffc46736735b5230a25c27aa9e5f4f6e399a6bb8f7
     [icl-4.5]=c7e45803afa919a8b256e6050c92cb1021e98c11b59e416e72f05a25126fdbab
     [icl-5.0.1]=2f050e98b9985a39652b167a6b7fa853cc9dddc7b048775e7778af24fc46650f
@@ -131,14 +137,14 @@ declare -A TREE_SHA=(
     [maya-3.0-devkit]=f48a4cff2fdd7d940376ed22ece6f7657e00d13fd0a77aa3efaad8bd9b392f88
     [maya-4.0-devkit]=a8c95d7e5bd252520ee8a3f5354a5390e894fbc983b62a5082a3651d514d3581
 )
-ALL=(msvc-5.00-7303 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 dxsdk-8.1 dxsdk-9.0 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
+ALL=(msvc-5.00-7303 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
 # What each tree's build needs beyond curl, sha256sum and python3.
 declare -A NEEDS=(
     [msvc-5.00-7303]="bsdtar cabextract"
     [msvc-7.10-3077]="bsdtar 7z cabextract unar unshield" [msvc-6.00-9782]="" [msvc-6.00-8168]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8447]="bsdtar 7z cabextract unar unshield" [msvc-6.00-8799]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8966]="bsdtar 7z cabextract unar unshield"
-    [msvc-6.00-9044]="bsdtar 7z cabextract unar unshield" [dxsdk-8.1]="7z" [dxsdk-9.0]="" [icl-4.0]="7z unar unshield"
+    [msvc-6.00-9044]="bsdtar 7z cabextract unar unshield" [dxsdk-8.1]="7z" [dxsdk-9.0]="" [icl-2.4]="" [icl-4.0]="7z unar unshield"
     [icl-4.5]="7z cabextract unar unshield" [icl-5.0.1]="unshield" [icl-6.0.078]="7z unshield" [icl-8.0.046]="7z"
     [icl-9.0.022]="7z" [directmusic-5.3.1.904]="7z cabextract"
     [maxsdk-3.0]="" [maxsdk-4.0]="" [maya-1.0-devkit]="unshield" [maya-3.0-devkit]="unshield" [maya-4.0-devkit]="unshield"
@@ -564,6 +570,26 @@ build_9782() {
     rm -rf "$x"
 }
 
+# Intel C/C++ 2.4 (build P98012), the "plug-in" for Visual C++ 4.x/5.0:
+# ICC98012.EXE is an InstallShield Launcher SE self-extractor around two
+# InstallShield 3 archives, _SETUP.LIB and the data; is3.py unpacks them
+# (no setup is run). icl/bin, icl/include and icl/lib become BIN, INCLUDE
+# and LIB, and LIB also gets shared/'s math libraries (libm.lib, libmmt.lib
+# and their checking variants), which setup puts in a shared directory.
+# No licence check.
+build_icl24() {
+    local out="$1" x="$WORK/icl24"
+    fetch icl-2.4-ICC98012.EXE "$ICL24_URL" "$ICL24_SHA"
+    mkdir -p "$x" "$out/BIN" "$out/INCLUDE" "$out/LIB"
+    python3 -I "$TC/is3.py" x "$DL/icl-2.4-ICC98012.EXE" "$x"
+    local f="$x/0"
+    [ -f "$f/icl/bin/mcpcom.exe" ] || die "ICC98012.EXE: no icl/bin/mcpcom.exe in its first archive"
+    cp "$f"/icl/bin/* "$out/BIN/"
+    cp "$f"/icl/include/* "$out/INCLUDE/"
+    cp "$f"/icl/lib/* "$f"/shared/*.lib "$out/LIB/"
+    rm -rf "$x"
+}
+
 # Intel C/C++ 4.0 (build 99100), the evaluation release: a RAR holding the
 # InstallShield setup (COMPEVAL.EXE, a self-extracting archive) whose
 # data1.cab has the compiler's file groups.
@@ -767,6 +793,7 @@ build() {
         msvc-6.00-9044) build_9044 "$tmp" ;;
         dxsdk-8.1)      build_dxsdk81 "$tmp" ;;
         dxsdk-9.0)      build_dxsdk90 "$tmp" ;;
+        icl-2.4)        build_icl24 "$tmp" ;;
         icl-4.0)        build_icl4 "$tmp" ;;
         icl-4.5)        build_icl45 "$tmp" ;;
         icl-5.0.1)      build_icl5 "$tmp" ;;
@@ -793,7 +820,7 @@ for a in "$@"; do
     case "$a" in
         --force) FORCE=1 ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        msvc-5.00-7303|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|dxsdk-8.1|dxsdk-9.0|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
+        msvc-5.00-7303|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
             targets+=("$a") ;;
         *) die "unknown argument: $a (try --help)" ;;
     esac
