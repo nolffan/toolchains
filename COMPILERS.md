@@ -19,6 +19,7 @@ testimony.
 | `msvc-6.00-8966/` | 12.00.8804 | **12.00.8966** | VC6 SP5 |
 | `msvc-6.00-9044/` | 12.00.8804 | **13.00.9044** (Rich: build 9044) | VC6 SP5 + Processor Pack |
 | `msvc-6.00-9782/` | 12.00.8804 | **12.00.9782** | VC6 SP6 (the default) |
+| `icl-2.4/` | Intel C/C++ 2.4 build P98012 | -- | 1998 |
 | `icl-4.0/` | Intel C/C++ 4.0 build 99100 | -- | 1999 |
 | `icl-4.5/` | Intel C/C++ 4.5 build 00015 | -- | 2000 |
 | `icl-5.0.1/` | Intel C++ 5.0.1 build 010525Z | -- | 2001 |
@@ -160,6 +161,62 @@ switch and pragma tried, mcpcom's `-m` options included (lithtools
 309), so it is another 4.0 build. archive.org has none other than the trial
 held here: the 4.5 trials and 5.0.1 on the compilation discs are the builds
 held. A retail 4.0, or a VTune 4.0 bundle's, is wanted.
+
+## TProcessor.exe: Intel C/C++ 2.4 and Visual C++ 5.0
+
+NOLF Tools 001 still ships the 1998 DirectEngine world processor,
+`TProcessor.exe` (built 1998-05-31, link 5.10, no Rich header; lithtools
+`talon/progress/TProcessor_map.md`). It has code of two compilers.
+
+**Its own code is Intel C/C++ 2.4** (`icl-2.4`, build P98012, the January
+1998 update of the plug-in for Visual C++ 4.x/5.0; 2.4 P97176 of June 1997
+was the first release, and P97241 shipped on the VTune 2.5.2 CD). The
+evidence:
+
+- Its math library is 2.4's: the image's SCCS idents (`floor.c 1.3.6.1`,
+  `fmod.c 1.5.6.1`, `modf.c 1.2.6.1`, `support.c 1.3.6.1`, all `08/01/96`)
+  are `libmmt.lib`'s, to the second, and 11 of the library's functions
+  (`floor`, `ceil`, `fmod`, `modf`, `rint`, `scalb`, ...) are byte-identical
+  in the image. icl 4.0's are `08/28/98`.
+- `TProcessor.cpp`'s 7 functions are all identical under `icl-2.4 /O2 /Zi`
+  (with VC5 SP3's headers); icl 4.0 matches none of them, at any flag.
+- **`/Zi` is part of the match**: with debug information on, 2.4 writes an
+  `fwait` before the `ret` of every function that touches the FPU, as the
+  image has. Without it the same functions differ by that byte only; `/Op`,
+  `/Qprec`, `/QIfdiv`, `/G3`..`/G6`, `/Qpc*` and `/Qvc5` do not bring it back.
+  (The image's PDB path agrees: a release build with debug information.)
+- The January 1997 beta (B97013) gives the same code for these functions,
+  so the build within 2.4 is not proved; P98012 is the release of the time.
+
+**Its StdLith, zlib and C runtime are Visual C++ 5.0 SP3's** (`msvc-5.00-7303`)
+-- or nearly. Two functions keep one difference each: zlib's `inflate`, whose
+jump table is preceded by `90 8b ff` in the image where SP3's `c2.exe`
+writes `8d 49 00`, and StdLith's `CStringHolder::FindString` (a swapped
+`lea`). The VC5 CD's `c2.exe` (11.00, RTM) writes the image's filler but
+loses `fill_window`, `bi_windup` and `send_all_trees`; the CD's `c1xx.dll`
+with SP3's back end fixes `FindString`. A compiler between RTM and SP3 was
+the guess. **Visual Studio 97 Service Pack 2 is not it.** SP2's files (on the
+Visual C++ 5.0 Technology Preview for IE 4.0 CD, archive.org `ms-vc50tp-ie40`,
+`VC_TECH_PRE.ISO`, `VSSP2/ENU/VC/BIN`; archive.org's catalog entry calls them
+"SP1"):
+
+| File | Version | Date |
+|---|---|---|
+| `c1.dll` | 11.00.7113 (the same file as SP3's) | 1997-04-24 |
+| `c1xx.dll` | 11.00.7149 | 1997-05-30 |
+| `c2.exe` | 11.00.7153 | 1997-06-05 |
+| `link.exe` | 5.02.7132 (SP1's too) | 1997-05-13 |
+
+(No `cl.exe`: the driver stays 11.00.7022. The CD's `c1`/`c1xx`/`c2` say
+only "11.00", SP3's `c1xx`/`c2` 11.00.7303.) With SP2's three in SP3's
+`BIN`, `inflate` keeps SP3's filler, `FindString` stays near, and two
+StdLith functions SP3 matches (`CustomZAlloc`, `CCompressedIO::InitRead`)
+are lost; SP2's `c1xx.dll` with SP3's `c2.exe` gives exactly SP3's code;
+`/Zi` changes nothing either way. **Visual Studio 97 Service Pack 1 is the
+one left, and it has not been found**: not on archive.org, in the Wayback
+Machine's copies of `ftp.microsoft.com`/`download.microsoft.com`, or on the
+mid-1997 MSDN Development Platform discs (April, May, July, August, October:
+disc 1 and "Additional SDKs and Tools").
 
 ## Contract J.A.C.K.: Visual C++ .NET 2003
 
