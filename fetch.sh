@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Assemble toolchain/ from public copies of the original compiler media.
 #
-#   bash toolchain/fetch.sh [--force] [msvc-5.00-7303] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
+#   bash toolchain/fetch.sh [--force] [msvc-5.00-7303] [msvc-7.00-9466] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
 #                           [msvc-6.00-8966] [msvc-6.00-9044] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
 #                           [icl-8.0.046] [icl-9.0.022] [directmusic-5.3.1.904]
 #                           [maxsdk-3.0] [maxsdk-4.0] [maya-1.0-devkit] [maya-3.0-devkit] [maya-4.0-devkit]
@@ -49,6 +49,15 @@ VS71D1_URL='https://archive.org/download/X09-46364/2003-05_X09-46364_X09-17449_V
 VS71D1_SHA=ef23e22c458e509e5427851f06adecdb7472ff4369de573388326083b87aa6e3
 VS71D2_URL='https://archive.org/download/microsoft-visual-studio-.-net-2003-professional-disc-2/Microsoft%20Visual%20Studio%20.NET%202003%20Professional%20-%20Disc%202.iso'
 VS71D2_SHA=75a818e81ea1609da61f2916a74548e0448fd85787245b67f3acc5805461ae17
+# Visual Studio .NET 2002 Professional (February 2002, the release: cl
+# 13.00.9466), Discs 1 to 3, each a 7z of a raw (2448-byte sector) MDF image
+# as for VS.NET 2003's Disc 1. Setup spreads Vc7/ over the three discs.
+VS70D1_URL='https://archive.org/download/X08-65717/2002-02_X08-65717_X08-65353_VSPROD1.7z'
+VS70D1_SHA=29ee9517c033a99621f9753cf061658b25abae64328952674abe30a19088b9e4
+VS70D2_URL='https://archive.org/download/X08-65718/2002-02_X08-65718_X08-49474_VSPROD2.7z'
+VS70D2_SHA=7e6f479b2df7cafa0ade8b0d20c0dc5be9dbdc6c737e26347989390fd76c8f6a
+VS70D3_URL='https://archive.org/download/X08-65719/2002-02_X08-65719_X08-49475_VSPROD3.7z'
+VS70D3_SHA=a39a04c32d7228f64df0d38389e0107f2fb16f99cadd187622fc87023b46fcd7
 DXSDK81_URL='https://archive.org/download/dx81sdk_full/dx81sdk_full.exe'
 DXSDK81_SHA=73f6791e0ae7f8a1d74f71d8ebe517a79c0cbf03fd344424696fd7a3816d2d02
 # The DirectX 9.0 SDK (December 2002), a self-extracting zip. 9.0a and 9.0b
@@ -114,6 +123,7 @@ MSVC600_URL="https://codeload.github.com/itsmattkc/MSVC600/tar.gz/$MSVC600_COMMI
 # --- the finished trees: SHA-256 over `sha256sum` of every file, sorted -----
 declare -A TREE_SHA=(
     [msvc-5.00-7303]=a9256c6db678444e64a0cd5dfe776fc2a1987d945e480585026e3b64e90f6f8c
+    [msvc-7.00-9466]=453fae59553260c0c5cd79e333d4abb278974df040830ba737c176158c7af9ad
     [msvc-7.10-3077]=566e648d62eca82c7a035a2eb3cdcc8467480a02e4d905784dfb55eda5d7ce6f
     [msvc-6.00-9782]=78ff2ccc2c2c5f9e38cb0155811672b0a4de56f1e673ef779442ce4e89d93edb
     [msvc-6.00-8168]=17b81cd04ffa07047450a2f6c706f51f76b1610f30835e12e25d0b742b2c986a
@@ -137,11 +147,11 @@ declare -A TREE_SHA=(
     [maya-3.0-devkit]=f48a4cff2fdd7d940376ed22ece6f7657e00d13fd0a77aa3efaad8bd9b392f88
     [maya-4.0-devkit]=a8c95d7e5bd252520ee8a3f5354a5390e894fbc983b62a5082a3651d514d3581
 )
-ALL=(msvc-5.00-7303 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
+ALL=(msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
 # What each tree's build needs beyond curl, sha256sum and python3.
 declare -A NEEDS=(
     [msvc-5.00-7303]="bsdtar cabextract"
-    [msvc-7.10-3077]="bsdtar 7z cabextract unar unshield" [msvc-6.00-9782]="" [msvc-6.00-8168]="bsdtar 7z cabextract unar unshield"
+    [msvc-7.00-9466]="7z cabextract" [msvc-7.10-3077]="bsdtar 7z cabextract unar unshield" [msvc-6.00-9782]="" [msvc-6.00-8168]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8447]="bsdtar 7z cabextract unar unshield" [msvc-6.00-8799]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8966]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-9044]="bsdtar 7z cabextract unar unshield" [dxsdk-8.1]="7z" [dxsdk-9.0]="" [icl-2.4]="" [icl-4.0]="7z unar unshield"
@@ -465,6 +475,81 @@ build_7103077() {
     rm -rf "$x"
 }
 
+# Visual C++ .NET 2002 (cl/c2 13.00.9466, link 7.00.9466), in the layout of
+# msvc-7.10-3077: the files a VS.NET 2002 install puts in Vc7/bin (only the
+# tools the build needs), Vc7/include, Vc7/lib, Vc7/atlmfc/include,
+# Vc7/atlmfc/lib, and the Platform SDK of Vc7/PlatformSDK, with the PDB
+# writer (mspdb70.dll, msobj10.dll) and the runtime DLLs the tools run on
+# (msvcr70.dll, msvcp70.dll) beside cl.exe. Vc7/ lies uncompressed on the
+# discs, but setup spreads it over three of them: Disc 2 has 42 of the C
+# headers of Vc7/include, Disc 3 has undname.exe and Vc7/lib/kernel32.lib.
+# vs_setup.msi (read with -tCompound: 7z takes it for a PE image otherwise)
+# lists what setup installs there, and the tree is checked against that list.
+# The Platform SDK is in merge-module cabinets inside vs_setup.msi, as for
+# 7.10.
+VC70_BIN=(cl.exe c1.dll c1xx.dll c2.dll link.exe lib.exe ml.exe rc.exe rcdll.dll
+          cvtres.exe dumpbin.exe editbin.exe nmake.exe undname.exe bscmake.exe atlprov.dll)
+disc_7z() {   # disc_7z <7z of a raw MDF image> <iso out>
+    local d; d=$(mktemp -d "$WORK/mdf.XXXXXX")
+    7z x -y -o"$d" "$1" '*/image/*.mdf' >/dev/null
+    iso_raw2448 "$d"/*/image/*.mdf "$2"
+    rm -rf "$d"
+}
+build_7009466() {
+    local out="$1" x="$WORK/vs70" vc='Program Files/Microsoft Visual Studio .NET'
+    local f n key cab path rel top d line
+    fetch vs70-VSPROD1.7z "$VS70D1_URL" "$VS70D1_SHA"
+    fetch vs70-VSPROD2.7z "$VS70D2_URL" "$VS70D2_SHA"
+    fetch vs70-VSPROD3.7z "$VS70D3_URL" "$VS70D3_SHA"
+    mkdir -p "$x/msi" "$x/cab" "$out/bin" "$out/atlmfc" "$out/PlatformSDK"
+    for n in 1 2 3; do
+        disc_7z "$DL/vs70-VSPROD$n.7z" "$x/d$n.iso"
+        7z x -y -o"$x/d$n" "$x/d$n.iso" "$vc/Vc7/include" "$vc/Vc7/lib" "$vc/Vc7/bin" \
+            "$vc/Vc7/atlmfc/include" "$vc/Vc7/atlmfc/lib" >/dev/null
+        for d in include lib atlmfc/include atlmfc/lib; do
+            [ ! -d "$x/d$n/$vc/Vc7/$d" ] || { mkdir -p "$out/$d"; cp -a "$x/d$n/$vc/Vc7/$d/." "$out/$d/"; }
+        done
+    done
+    7z x -y -o"$x/d1" "$x/d1.iso" "$vc/Common7/IDE/mspdb70.dll" "$vc/Common7/IDE/msobj10.dll" \
+        Win/System/msvcr70.dll Win/System/msvcp70.dll vs_setup.msi >/dev/null
+    for f in "${VC70_BIN[@]}"; do
+        for n in 1 2 3; do
+            [ ! -f "$x/d$n/$vc/Vc7/bin/$f" ] || { cp "$x/d$n/$vc/Vc7/bin/$f" "$out/bin/"; break; }
+        done
+        [ -f "$out/bin/$f" ] || die "no disc has Vc7/bin/$f"
+    done
+    cp "$x/d1/$vc/Common7/IDE/mspdb70.dll" "$x/d1/$vc/Common7/IDE/msobj10.dll" \
+       "$x/d1/Win/System/msvcr70.dll" "$x/d1/Win/System/msvcp70.dll" "$out/bin/"
+    7z x -tCompound -y -o"$x/msi" "$x/d1/vs_setup.msi" >/dev/null
+    python3 -I "$TC/msi.py" "$x/msi" >"$x/files"
+    : >"$x/want"
+    while IFS= read -r line; do     # (not IFS=tab: the empty cabinet field of a file on the disc would collapse)
+        key="${line%%$'\t'*}"; line="${line#*$'\t'}"; cab="${line%%$'\t'*}"; path="${line#*$'\t'}"
+        case "${path,,}" in
+            "${vc,,}/vc7/include/"*|"${vc,,}/vc7/lib/"*|"${vc,,}/vc7/atlmfc/include/"*|"${vc,,}/vc7/atlmfc/lib/"*)
+                printf '%s\n' "${path:$(( ${#vc} + 5 ))}" >>"$x/want"; continue ;;
+            "${vc,,}/vc7/platformsdk/include/"*|"${vc,,}/vc7/platformsdk/lib/"*) ;;
+            *) continue ;;
+        esac
+        [ -n "$cab" ] || die "PlatformSDK file $path is not in a cabinet"
+        if [ ! -d "$x/cab/$cab" ]; then
+            mkdir -p "$x/cab/$cab"
+            cabextract -q -d "$x/cab/$cab" "$x/msi/$cab"
+        fi
+        rel="${path:$(( ${#vc} + 17 ))}"          # past .../Vc7/PlatformSDK/
+        top="${rel%%/*}"
+        rel="${top,,}/${rel#*/}"
+        mkdir -p "$out/PlatformSDK/$(dirname "$rel")"
+        cp "$x/cab/$cab/$key" "$out/PlatformSDK/$rel"
+    done <"$x/files"
+    # Vc7/ as setup installs it, from the discs: no file missing, none extra
+    (cd "$out" && find include lib atlmfc -type f) | LC_ALL=C sort >"$x/have"
+    LC_ALL=C sort -u "$x/want" | cmp -s - "$x/have" \
+        || die "Vc7/ on the discs does not match vs_setup.msi's list: $(LC_ALL=C sort -u "$x/want" | diff - "$x/have" | head -5)"
+    chmod -R u+w "$out"
+    rm -rf "$x"
+}
+
 # The DirectX 8.1 SDK (October 2001): its include/ and lib/ as shipped, and
 # its readme. The download is a self-extracting zip whose DXSDK/ folder is
 # the SDK's install tree.
@@ -784,6 +869,7 @@ build() {
     rm -rf "$tmp"
     case "$name" in
         msvc-5.00-7303) build_500 "$tmp" ;;
+        msvc-7.00-9466) build_7009466 "$tmp" ;;
         msvc-7.10-3077) build_7103077 "$tmp" ;;
         msvc-6.00-9782) build_9782 "$tmp" ;;
         msvc-6.00-8168) build_8168 "$tmp" ;;
@@ -820,7 +906,7 @@ for a in "$@"; do
     case "$a" in
         --force) FORCE=1 ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        msvc-5.00-7303|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
+        msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
             targets+=("$a") ;;
         *) die "unknown argument: $a (try --help)" ;;
     esac
