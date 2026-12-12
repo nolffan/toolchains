@@ -4,7 +4,7 @@
 #   bash toolchain/fetch.sh [--force] [msvc-5.00-7303] [msvc-7.00-9466] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
 #                           [msvc-6.00-8966] [msvc-6.00-9044] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
 #                           [icl-8.0.046] [icl-9.0.022] [directmusic-5.3.1.904]
-#                           [maxsdk-3.0] [maxsdk-4.0] [maya-1.0-devkit] [maya-3.0-devkit] [maya-4.0-devkit]
+#                           [maxsdk-3.0] [maxsdk-4.0] [maxsdk-5.1] [maya-1.0-devkit] [maya-3.0-devkit] [maya-4.0-devkit]
 #
 # `make toolchain` runs this in the build container, which has every tool it
 # needs (curl, bsdtar, 7z, cabextract, unar, unshield, python3). With no names
@@ -108,6 +108,10 @@ MAXSDK30_URL='https://archive.org/download/3d-studio-max-sdks/Max3sdk.zip'
 MAXSDK30_SHA=a2c3419fad899410cf35cff1291f4b3d693e83bede8f859b2f26982982a54c14
 MAXSDK42_URL='https://archive.org/download/maxsdk-4.2.0.85/maxsdk.zip'
 MAXSDK42_SHA=731b0a01d48f0a2053a0fd5c69fe5a9e5d8dcf00e72621f88436804f6e4cc14c
+# The 3ds Max 5 SDK, for NovaLogic's 3ds Max 5.1 ASCII exporter (dfsrc:
+# Delta Force: Black Hawk Down's nlascexp.dle); see build_maxsdk51.
+MAXSDK50_URL='https://archive.org/download/3d-studio-max-sdks/max5sdk.zip'
+MAXSDK50_SHA=a91f5fbd3feab01f9693c662c242aa0cdc66d0486175cd59d0c730577a13dd03
 MAYA10_URL='https://archive.org/download/maya_1.0/maya_1.0.iso'
 MAYA10_SHA=fcc03081aaf0f43e14e4d5a59a2de774e643dd4aa30be9f11ec5a5e096d2952b
 MAYA30_URL='https://archive.org/download/maya_30/maya30.iso'
@@ -143,11 +147,12 @@ declare -A TREE_SHA=(
     [directmusic-5.3.1.904]=f9ebf333a683b7c9e7df7b94ab7351a38a8f5e1eab72468899d6be199623a1be
     [maxsdk-3.0]=8e3eaf80b7d08568c0844d5245526d19493c61c9369d02b6be208b521532b9be
     [maxsdk-4.0]=612a2e56a1970c535ef6a97c03e83b9e3ac59ad9bde04fba798b6cad52c69af1
+    [maxsdk-5.1]=89c9bb3184f03fea6f5ee461f2dc5a6ec3b264f453bb7d9f699b164397931364
     [maya-1.0-devkit]=ef34543d44b4e92ee793f10171da29a5c4d3e2d1b4596e048aa00d8eb1f51a4b
     [maya-3.0-devkit]=f48a4cff2fdd7d940376ed22ece6f7657e00d13fd0a77aa3efaad8bd9b392f88
     [maya-4.0-devkit]=a8c95d7e5bd252520ee8a3f5354a5390e894fbc983b62a5082a3651d514d3581
 )
-ALL=(msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
+ALL=(msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
 # What each tree's build needs beyond curl, sha256sum and python3.
 declare -A NEEDS=(
     [msvc-5.00-7303]="bsdtar cabextract"
@@ -157,7 +162,7 @@ declare -A NEEDS=(
     [msvc-6.00-9044]="bsdtar 7z cabextract unar unshield" [dxsdk-8.1]="7z" [dxsdk-9.0]="" [icl-2.4]="" [icl-4.0]="7z unar unshield"
     [icl-4.5]="7z cabextract unar unshield" [icl-5.0.1]="unshield" [icl-6.0.078]="7z unshield" [icl-8.0.046]="7z"
     [icl-9.0.022]="7z" [directmusic-5.3.1.904]="7z cabextract"
-    [maxsdk-3.0]="" [maxsdk-4.0]="" [maya-1.0-devkit]="unshield" [maya-3.0-devkit]="unshield" [maya-4.0-devkit]="unshield"
+    [maxsdk-3.0]="" [maxsdk-4.0]="" [maxsdk-5.1]="" [maya-1.0-devkit]="unshield" [maya-3.0-devkit]="unshield" [maya-4.0-devkit]="unshield"
 )
 
 die() { echo "toolchain: $*" >&2; exit 1; }
@@ -628,6 +633,21 @@ build_maxsdk40() {
     find "$1/include" -type f -exec sed -i -E 's/\bUINT_PTR\b/unsigned int/g; s/\bINT_PTR\b/int/g' {} +
 }
 
+# 3ds Max 5.1: no copy of the 5.1 SDK has turned up, so the 5.0 SDK
+# (2002-06), which keeps the plug-in API (MAX_API_NUM 8, as 4.x; 5.x
+# plug-ins are binary compatible), with plugapi.h's MAX_RELEASE put
+# forward to 5.1's 5100: what a plug-in's LibVersion() returns
+# (nlascexp.dle: 0x13EC0800). INT_PTR / UINT_PTR as in build_maxsdk40: the
+# 5.0 core.lib also exports ClassDesc::GetRsrcString(int).
+build_maxsdk51() {
+    fetch max5sdk.zip "$MAXSDK50_URL" "$MAXSDK50_SHA"
+    take_maxsdk "$DL/max5sdk.zip" max5sdk "$1"
+    local h="$1/include/plugapi.h"
+    grep -q '^#define MAX_RELEASE  5000 ' "$h" || die "maxsdk-5.1: plugapi.h is not the 5.0 one expected"
+    sed -i 's|^#define MAX_RELEASE  5000 .*|#define MAX_RELEASE  5100        // toolchain/fetch.sh: 5.0 SDK, 5.1 release (was 5000)|' "$h"
+    find "$1/include" -type f -exec sed -i -E 's/\bUINT_PTR\b/unsigned int/g; s/\bINT_PTR\b/int/g' {} +
+}
+
 # A Maya Windows CD's developer kit: the InstallShield cabinets' include and
 # library file groups.
 build_mayadevkit() {   # build_mayadevkit <out> <iso> <url> <sha> <folder of DATA1.CAB on the CD>
@@ -889,6 +909,7 @@ build() {
         directmusic-5.3.1.904) build_directmusic "$tmp" ;;
         maxsdk-3.0)     build_maxsdk30 "$tmp" ;;
         maxsdk-4.0)     build_maxsdk40 "$tmp" ;;
+        maxsdk-5.1)     build_maxsdk51 "$tmp" ;;
         maya-1.0-devkit) build_mayadevkit "$tmp" maya_1.0.iso "$MAYA10_URL" "$MAYA10_SHA" DATA1.CAB ;;
         maya-3.0-devkit) build_mayadevkit "$tmp" maya30.iso "$MAYA30_URL" "$MAYA30_SHA" MAYA ;;
         maya-4.0-devkit) build_mayadevkit "$tmp" maya40.iso "$MAYA40_URL" "$MAYA40_SHA" "" ;;
@@ -906,7 +927,7 @@ for a in "$@"; do
     case "$a" in
         --force) FORCE=1 ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
+        msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
             targets+=("$a") ;;
         *) die "unknown argument: $a (try --help)" ;;
     esac
