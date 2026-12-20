@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Assemble toolchain/ from public copies of the original compiler media.
 #
-#   bash toolchain/fetch.sh [--force] [msvc-5.00-7022] [msvc-5.00-7303] [msvc-7.00-9466] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
+#   bash toolchain/fetch.sh [--force] [msvc-5.00-7022] [msvc-5.00-7153] [msvc-5.00-7303] [msvc-7.00-9466] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
 #                           [msvc-6.00-8966] [msvc-6.00-9044] [msvc-6.00-8168-c1xx7307] [dxsdk-6.0] [dxsdk-8.0] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
 #                           [icl-8.0.046] [icl-9.0.022] [directmusic-5.3.1.904]
 #                           [maxsdk-3.0] [maxsdk-4.0] [maxsdk-5.1] [maya-1.0-devkit] [maya-3.0-devkit] [maya-4.0-devkit]
@@ -41,6 +41,12 @@ VC50D1_URL='https://archive.org/download/microsoft-visual-cpp-5.0-enterprise/mic
 VC50D1_SHA=b570a6733f4bd50af4b01594c063294d0808ac2708d66daa34ce176c673c981a
 VS97SP3_URL='https://archive.org/download/vs97sp3/vs97sp3.zip'
 VS97SP3_SHA=bd47cf619297b3d4b27b5a5fe60d9c0df09b1519e0e7e2c8ea8a09cf98cf882c
+# Visual Studio 97 Service Pack 2 (October 1997), the VSSP2/ folder of the
+# disc archive.org holds as ms-vc50tp-ie40 (it also has the Visual C++ 5.0
+# Technology Preview and Internet Explorer 4.0), where its files lie
+# uncompressed.
+VS97SP2_URL='https://archive.org/download/ms-vc50tp-ie40/VC_TECH_PRE.ISO'
+VS97SP2_SHA=b45a94cd0c143fd9c3efd0de83e00af4bf925d58b28405c5909f164753ebd3ba
 VCPP5_URL='https://archive.org/download/vcpp5/vcpp5.exe'
 VCPP5_SHA=96817df1bb0cb58e5b1d0fbcc5b993a63548182add1fbff66365401203ecfb6c
 # Visual Studio .NET 2003 Professional (May 2003), the two discs as archive.org
@@ -139,6 +145,7 @@ MSVC600_URL="https://codeload.github.com/itsmattkc/MSVC600/tar.gz/$MSVC600_COMMI
 # --- the finished trees: SHA-256 over `sha256sum` of every file, sorted -----
 declare -A TREE_SHA=(
     [msvc-5.00-7022]=600f38ae6b8215a88053fb8dfc7c89993178de1b59ae82e605724dbb994f6866
+    [msvc-5.00-7153]=293a3d9d24dd49b9116f36129462b3824d95450d2b0453c6ae62237cddef24fc
     [msvc-5.00-7303]=beb48dbb01e6dbbbca7d2c145e6a68ccd79c684149eeb3748a1f930c74601e22
     [msvc-7.00-9466]=453fae59553260c0c5cd79e333d4abb278974df040830ba737c176158c7af9ad
     [msvc-7.10-3077]=566e648d62eca82c7a035a2eb3cdcc8467480a02e4d905784dfb55eda5d7ce6f
@@ -168,10 +175,10 @@ declare -A TREE_SHA=(
     [maya-3.0-devkit]=f48a4cff2fdd7d940376ed22ece6f7657e00d13fd0a77aa3efaad8bd9b392f88
     [maya-4.0-devkit]=a8c95d7e5bd252520ee8a3f5354a5390e894fbc983b62a5082a3651d514d3581
 )
-ALL=(msvc-5.00-7022 msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 msvc-6.00-8168-c1xx7307 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
+ALL=(msvc-5.00-7022 msvc-5.00-7153 msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 msvc-6.00-8168-c1xx7307 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
 # What each tree's build needs beyond curl, sha256sum and python3.
 declare -A NEEDS=(
-    [msvc-5.00-7022]="bsdtar" [msvc-5.00-7303]="bsdtar cabextract"
+    [msvc-5.00-7022]="bsdtar" [msvc-5.00-7153]="bsdtar" [msvc-5.00-7303]="bsdtar cabextract"
     [msvc-7.00-9466]="7z cabextract" [msvc-7.10-3077]="bsdtar 7z cabextract unar unshield" [msvc-6.00-9782]="" [msvc-6.00-8168]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8447]="bsdtar 7z cabextract unar unshield" [msvc-6.00-8799]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8966]="bsdtar 7z cabextract unar unshield"
@@ -249,8 +256,8 @@ long_names() {
 # the linker must run on this msvcrt.dll (WINEDLLOVERRIDES=msvcrt=n), not on
 # Wine's: link.exe sorts the COMDATs that /OPT:ICF folds with msvcrt's qsort
 # and keeps the first of each group of equal ones, and Wine's qsort puts
-# equal elements in a different order. build_500 lays Service Pack 3 over
-# the tree.
+# equal elements in a different order. build_500 and build_500sp2 lay a
+# service pack over the tree.
 build_500cd() {
     local out="$1" x="$WORK/vc5cd" f
     fetch vc50-cd1.iso "$VC50D1_URL" "$VC50D1_SHA"
@@ -310,6 +317,35 @@ PY
     cp "$x/sp3/x/VS97_SP3/all/vc/mfc/lib/"* "$out/MFC/LIB/"
     chmod -R u+w "$out"
     lowercase "$out/INCLUDE" "$out/LIB" "$out/MFC/LIB"
+    rm -rf "$x"
+}
+
+# Visual C++ 5.0 SP2 (c1xx 11.00.7149, c2 11.00.7153, link 5.02.7132): the
+# RTM tree (build_500cd) with Visual Studio 97 Service Pack 2's English
+# compiler and linker (ENU/VC/BIN), its shared msdis100.dll and mspdb50.dll
+# (ALL/SHARED/BIN), its run-time libraries and headers (ALL/VC/INCLUDE,
+# ALL/VC/LIB), its MFC libraries (ALL/VC/MFC/LIB; SP2 has no new MFC
+# headers) and its msvcrt.dll 5.00.7128 (ALL/VC/REDIST) laid over it, names
+# lower-cased. SP2 has no new cl.exe: the driver stays the CD's 11.00.7022.
+build_500sp2() {
+    local out="$1" x="$WORK/vc5sp2" s
+    fetch vc50tp-ie40.iso "$VS97SP2_URL" "$VS97SP2_SHA"
+    build_500cd "$out"
+    rm -rf "$x"
+    mkdir -p "$x"
+    # (ALL/VC/DEBUG too: three of the PDBs in LIB/ and MFC/LIB/ are links to
+    # its files)
+    bsdtar -xf "$DL/vc50tp-ie40.iso" -C "$x" VSSP2/ENU/VC/BIN VSSP2/ALL/SHARED/BIN/MSDIS100.DLL \
+        VSSP2/ALL/SHARED/BIN/MSPDB50.DLL VSSP2/ALL/VC/INCLUDE VSSP2/ALL/VC/LIB \
+        VSSP2/ALL/VC/MFC/LIB VSSP2/ALL/VC/REDIST/MSVCRT.DLL VSSP2/ALL/VC/DEBUG
+    chmod -R u+w "$x"
+    s="$x/VSSP2"
+    lowercase "$s"
+    cp "$s/enu/vc/bin/"* "$s/all/shared/bin/"* "$s/all/vc/redist/msvcrt.dll" "$out/BIN/"
+    cp -r "$s/all/vc/include/." "$out/INCLUDE/"
+    cp "$s/all/vc/lib/"* "$out/LIB/"
+    cp "$s/all/vc/mfc/lib/"* "$out/MFC/LIB/"
+    chmod -R u+w "$out"
     rm -rf "$x"
 }
 
@@ -985,6 +1021,7 @@ build() {
     rm -rf "$tmp"
     case "$name" in
         msvc-5.00-7022) build_500cd "$tmp" ;;
+        msvc-5.00-7153) build_500sp2 "$tmp" ;;
         msvc-5.00-7303) build_500 "$tmp" ;;
         msvc-7.00-9466) build_7009466 "$tmp" ;;
         msvc-7.10-3077) build_7103077 "$tmp" ;;
@@ -1027,7 +1064,7 @@ for a in "$@"; do
     case "$a" in
         --force) FORCE=1 ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        msvc-5.00-7022|msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|msvc-6.00-8168-c1xx7307|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
+        msvc-5.00-7022|msvc-5.00-7153|msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|msvc-6.00-8168-c1xx7307|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
             targets+=("$a") ;;
         *) die "unknown argument: $a (try --help)" ;;
     esac
