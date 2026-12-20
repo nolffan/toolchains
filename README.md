@@ -131,6 +131,43 @@ copy -- please open an issue on this repository. Matching the
 binaries needs the compiler itself (`icl.exe` and its companions), its
 headers and its libraries.
 
+## Wanted: link 5.10.7287
+
+Most DLLs of Shogo and Blood II (1998-99) have a Rich header row "linker
+5.10 build 7287" (id 0x02, `Linker510`), ×1. This row is not the linker
+itself. It is the exports object (`.exp`) that the linker makes for a DLL
+with exports: a test DLL with one export, linked with `msvc-5.00-7303`,
+has the row "linker 5.10 build 7303" ×1, and `compid.py` gives 0x021c87
+(build 7303) for its `.exp`. An image without exports (an EXE, a resource
+DLL) gets no such row. Thus all the images of these games can be of the
+one linker, build 7287, and the images without the row do not show that
+the linker was 7303.
+
+No tree here has build 7287. These linkers were examined (the
+`FileVersion` or the banner of `link.exe`):
+
+| Source (archive.org) | `link.exe` |
+|---|---|
+| Visual C++ 5.0 CD (`microsoft-visual-cpp-5.0-enterprise`, and the Professional, Select and Visual Studio 97 discs) | 5.00.7022 |
+| Visual Studio 97 SP1/SP2 (`ms-vc50tp-ie40`, `VSSP2/ENU/VC/BIN`) | 5.02.7132 |
+| Visual Studio 97 SP3 (`vs97sp3`, `Microsoft_Visual_Studio_97_Service_Pack_3_X03-50158_1997`, `MSDN_VisualStudio_97_SP3_December_1997`) | 5.10.7303 |
+| Platform SDK, MSDN November 1997 (`msdn-disc5-november-1997-1197-partno-99609`, `mssdk/Bin/i386`) | 5.10.7168 |
+| Windows CE 2.0 Toolkit for Visual C++ 5.0, Beta 1 (`ms-wince20-toolskit-beta1`) | 5.10.7255 |
+| Windows CE Toolkit for Visual C++ 5.0 (`wincetoolkits`) | 5.11.7351 |
+| Visual C++ for Windows CE 1.0 (`msvcceu.100`) | 5.02.7132 (the size of SP2's) |
+| PDC 1997 (`msft-pdc-1997`, the COM+ samples' `BIN`) | 6.00.7247 |
+
+The Visual C++ 5.0 Technology Preview of October 1997 (`vc-tech-pre`)
+has new MFC libraries but no linker. The MSDN discs of July and October
+1998 and January 1999 on archive.org have no Platform SDK with tools, and
+no Platform SDK of January to October 1998 was found. Build 7287 falls
+between the Platform SDK of November 1997 (7168) and SP3 (7303), so the
+likely sources are a Platform SDK of early 1998, a later beta of the
+Windows CE 2.0 toolkit, or a pre-release of SP3.
+
+If you have a `link.exe` of version 5.10.7287, or the kit that installs it,
+please open an issue on this repository.
+
 ## The C runtime of Visual C++ 6.0 SP4 (build 8797)
 
 The game DLLs (`CShell.dll`, `Object.lto`), `NOLF.exe` and `NolfServ.exe`
