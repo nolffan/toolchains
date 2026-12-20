@@ -125,22 +125,17 @@ copy -- please open an issue on this repository. Matching the
 binaries needs the compiler itself (`icl.exe` and its companions), its
 headers and its libraries.
 
-## Wanted: the C runtime of Visual C++ 6.0 SP4
+## The C runtime of Visual C++ 6.0 SP4 (build 8797)
 
 The game DLLs (`CShell.dll`, `Object.lto`), `NOLF.exe` and `NolfServ.exe`
 link a static C runtime (`libcmt.lib`) whose C objects the retail images'
 Rich headers count as cl **12.00.8797** (`CShell.dll`: ×152, `Object.lto`:
-×124, `NOLF.exe`: ×138, `NolfServ.exe`: ×158). No tree here has it:
-`libcmt.lib`'s objects are 8168 in `msvc-6.00-8168` and `msvc-6.00-8447`,
-8047 in `msvc-6.00-8966` and 9782 in `msvc-6.00-9782` (`tools/compid.py`
-reads them). Build 8797 falls between SP3 (8447) and SP5 (8966/8047), so
-the likely source is Visual C++ 6.0 **Service Pack 4**'s `VC98/LIB/libcmt.lib`
-(not yet confirmed: no copy of SP4 has been examined). Until it is found
-these images link SP6's (`msvc-6.00-9782`), which differs from the retail
-one in the runtime's own code and data but in none of Monolith's.
-
-If you have Visual C++ 6.0 SP4 (`vs6sp4.exe`, or its `vc98` files), please
-open an issue on this repository.
+×124, `NOLF.exe`: ×138, `NolfServ.exe`: ×158). `msvc-6.00-8799` (Visual
+C++ 6.0 Service Pack 4) has this runtime: the objects of its
+`LIB/libcmt.lib` and `LIB/msvcrt.lib` are build 8797 (C 0x0a225d, C++
+0x0b225d; `tools/compid.py` reads them). The other trees have other builds:
+8168 in `msvc-6.00-8168` and `msvc-6.00-8447`, 8047 in `msvc-6.00-8966`,
+9782 in `msvc-6.00-9782`.
 
 ## Thanks
 
