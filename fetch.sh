@@ -2,7 +2,7 @@
 # Assemble toolchain/ from public copies of the original compiler media.
 #
 #   bash toolchain/fetch.sh [--force] [msvc-5.00-7022] [msvc-5.00-7153] [msvc-5.00-7303] [msvc-7.00-9466] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
-#                           [msvc-6.00-8966] [msvc-6.00-9044] [msvc-6.00-8168-c1xx7307] [dxsdk-6.0] [dxsdk-8.0] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
+#                           [msvc-6.00-8966] [msvc-6.00-9044] [msvc-6.00-8168-c1xx7307] [dxsdk-6.0] [dxsdk-8.0] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-3.0] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
 #                           [icl-8.0.046] [icl-9.0.022] [directmusic-5.3.1.904]
 #                           [maxsdk-3.0] [maxsdk-4.0] [maxsdk-5.1] [maya-1.0-devkit] [maya-3.0-devkit] [maya-4.0-devkit]
 #
@@ -103,6 +103,11 @@ ICL9_SHA=914b82108181c1cf56a76ddb64c178ded66045c4013cd577e86a662b7e143dfa
 # fetched alone from inside the ISO.
 ICL24_URL='https://archive.org/download/intel-developer-insight-august-1998-1/Intel_Developer_Insight_August_1998_3.iso/DESIGN%2FPERFTOOL%2FICL24%2FEXES%2FICC98012.EXE'
 ICL24_SHA=510e2f2584c78371dfc08b2669ca29318ae839f86b06073ac1498f649d75cbc2
+# Intel C/C++ 3.0 (build 98309, November 1998): the patch P98309.EXE of the
+# "Intel C/C++ Compiler Plug-in" support pages on Intel's Developers Insight
+# CD of May 1999 (Technologies disc), fetched alone from inside the ISO.
+ICL30_URL='https://archive.org/download/Intel_Technologies_Developers_Insight_CD-ROM_May_1999/Intel%20Technologies%20Developers%20Insight%20CD-ROM%20May%201999.ISO/support/perfor~1/c/p98309.exe'
+ICL30_SHA=dfb09cd09bad8820c6cf8ee7bb9f5415bc14bb703d5e76b9a17371ce1ac6456b
 # Intel C/C++ 4.5 and 5.0.1 come from two Russian compilation CDs; archive.org
 # serves single files out of their ISOs, so only the compiler is downloaded.
 ICL45_DIR='https://archive.org/download/programmer-2001-disc-2/%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%81%D1%82%D1%83%202001%20%D0%B4%D0%B8%D1%81%D0%BA%202.iso/C/Intel%20C%20Plus%20Plus%20Compiler%20v4.5'
@@ -161,6 +166,7 @@ declare -A TREE_SHA=(
     [dxsdk-8.1]=f086a340ad92e84b0e28325088c47247ae4048467e5cee6208cb396028c17df8
     [dxsdk-9.0]=e6e801bed8c67a6b15ab6154b2a3b4b830fb9df7a3ec612ee0cc6074f81992ea
     [icl-2.4]=a1a5956d4e1f19abd127ca6e0ef9e384ebef7df85adfc286cd77e87f5423ef7a
+    [icl-3.0]=dd5c3ebfb41f5c2f4fac0b02bf6d3cd16f038ac7c8e4fb0600c9ff5f08940a75
     [icl-4.0]=0355308ba40347b1ec7d75ffc46736735b5230a25c27aa9e5f4f6e399a6bb8f7
     [icl-4.5]=c7e45803afa919a8b256e6050c92cb1021e98c11b59e416e72f05a25126fdbab
     [icl-5.0.1]=2f050e98b9985a39652b167a6b7fa853cc9dddc7b048775e7778af24fc46650f
@@ -175,7 +181,7 @@ declare -A TREE_SHA=(
     [maya-3.0-devkit]=f48a4cff2fdd7d940376ed22ece6f7657e00d13fd0a77aa3efaad8bd9b392f88
     [maya-4.0-devkit]=a8c95d7e5bd252520ee8a3f5354a5390e894fbc983b62a5082a3651d514d3581
 )
-ALL=(msvc-5.00-7022 msvc-5.00-7153 msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 msvc-6.00-8168-c1xx7307 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
+ALL=(msvc-5.00-7022 msvc-5.00-7153 msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 msvc-6.00-8168-c1xx7307 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-3.0 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
 # What each tree's build needs beyond curl, sha256sum and python3.
 declare -A NEEDS=(
     [msvc-5.00-7022]="bsdtar" [msvc-5.00-7153]="bsdtar" [msvc-5.00-7303]="bsdtar cabextract"
@@ -183,7 +189,7 @@ declare -A NEEDS=(
     [msvc-6.00-8447]="bsdtar 7z cabextract unar unshield" [msvc-6.00-8799]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8966]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-9044]="bsdtar 7z cabextract unar unshield"
-    [msvc-6.00-8168-c1xx7307]="bsdtar 7z cabextract unar unshield" [dxsdk-6.0]="7z" [dxsdk-8.0]="" [dxsdk-8.1]="7z" [dxsdk-9.0]="" [icl-2.4]="" [icl-4.0]="7z unar unshield"
+    [msvc-6.00-8168-c1xx7307]="bsdtar 7z cabextract unar unshield" [dxsdk-6.0]="7z" [dxsdk-8.0]="" [dxsdk-8.1]="7z" [dxsdk-9.0]="" [icl-2.4]="" [icl-3.0]="7z unshield" [icl-4.0]="7z unar unshield"
     [icl-4.5]="7z cabextract unar unshield" [icl-5.0.1]="unshield" [icl-6.0.078]="7z unshield" [icl-8.0.046]="7z"
     [icl-9.0.022]="7z" [directmusic-5.3.1.904]="7z cabextract"
     [maxsdk-3.0]="" [maxsdk-4.0]="" [maxsdk-5.1]="" [maya-1.0-devkit]="unshield" [maya-3.0-devkit]="unshield" [maya-4.0-devkit]="unshield"
@@ -827,6 +833,27 @@ build_icl24() {
     rm -rf "$x"
 }
 
+# Intel C/C++ 3.0 (build 98309), the plug-in for Visual C++ 5.0 and 6.0:
+# P98309.EXE is a self-extracting cabinet around an InstallShield 5 setup,
+# whose data1.cab has the compiler's file groups. The patch carries the
+# whole compiler (icl.exe, mcpcom.exe, xilink.exe, ...) and its libraries,
+# but no headers: compiler_bin_files becomes BIN, the two lib groups LIB.
+# No licence check. There is no INCLUDE/: the compiler reads the headers of
+# the Visual C++ it runs with.
+build_icl30() {
+    local out="$1" x="$WORK/icl30"
+    fetch icl-3.0-P98309.EXE "$ICL30_URL" "$ICL30_SHA"
+    mkdir -p "$x/sfx" "$x/files" "$out/BIN" "$out/LIB"
+    7z x -y -o"$x/sfx" "$DL/icl-3.0-P98309.EXE" >/dev/null
+    unshield -d "$x/files" x "$x/sfx/data1.cab" >/dev/null
+    local f="$x/files"
+    [ -f "$f/compiler_bin_files/mcpcom.exe" ] || die "P98309.EXE: no compiler_bin_files/mcpcom.exe in data1.cab"
+    cp "$f"/compiler_bin_files/* "$out/BIN/"
+    cp "$f"/compiler_lib_files_\(non-shared\)/* "$f"/Compiler_lib_files_\(shared\)/* "$out/LIB/"
+    chmod -R u+w "$out"
+    rm -rf "$x"
+}
+
 # Intel C/C++ 4.0 (build 99100), the evaluation release: a RAR holding the
 # InstallShield setup (COMPEVAL.EXE, a self-extracting archive) whose
 # data1.cab has the compiler's file groups.
@@ -1037,6 +1064,7 @@ build() {
         dxsdk-8.1)      build_dxsdk81 "$tmp" ;;
         dxsdk-9.0)      build_dxsdk90 "$tmp" ;;
         icl-2.4)        build_icl24 "$tmp" ;;
+        icl-3.0)        build_icl30 "$tmp" ;;
         icl-4.0)        build_icl4 "$tmp" ;;
         icl-4.5)        build_icl45 "$tmp" ;;
         icl-5.0.1)      build_icl5 "$tmp" ;;
@@ -1064,7 +1092,7 @@ for a in "$@"; do
     case "$a" in
         --force) FORCE=1 ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        msvc-5.00-7022|msvc-5.00-7153|msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|msvc-6.00-8168-c1xx7307|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
+        msvc-5.00-7022|msvc-5.00-7153|msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|msvc-6.00-8168-c1xx7307|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-3.0|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
             targets+=("$a") ;;
         *) die "unknown argument: $a (try --help)" ;;
     esac
