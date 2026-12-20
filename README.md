@@ -176,6 +176,7 @@ No tree here has build 7287. These linkers were examined (the
 | Source (archive.org) | `link.exe` |
 |---|---|
 | Visual C++ 5.0 CD (`microsoft-visual-cpp-5.0-enterprise`, and the Professional, Select and Visual Studio 97 discs; `msvc-5.00-7022`) | 5.00.7022 |
+| Visual Studio 97 SP1, July 1997 (`patchwork-397-software-up-to-date`, `PW397_2.mdf`: `SOFTWARE/MICROSFT/MSVB40/VSSP1/VSSP1.EXE`) | none: SP1 has no Visual C++ compiler or linker, only `mspdb50.dll` 5.00.7113, `msvcrt.dll` 5.00.7128 and the MFC DLLs |
 | Visual Studio 97 SP2 (`ms-vc50tp-ie40`, `VSSP2/ENU/VC/BIN`; `msvc-5.00-7153`) | 5.02.7132 |
 | Visual Studio 97 SP3 (`vs97sp3`, `Microsoft_Visual_Studio_97_Service_Pack_3_X03-50158_1997`, `MSDN_VisualStudio_97_SP3_December_1997`) | 5.10.7303 |
 | Platform SDK, MSDN November 1997 (`msdn-disc5-november-1997-1197-partno-99609`, `mssdk/Bin/i386`) | 5.10.7168 |
