@@ -138,8 +138,8 @@ MSVC600_URL="https://codeload.github.com/itsmattkc/MSVC600/tar.gz/$MSVC600_COMMI
 
 # --- the finished trees: SHA-256 over `sha256sum` of every file, sorted -----
 declare -A TREE_SHA=(
-    [msvc-5.00-7022]=2d64e9de879d6e8e46a9d14cba20f8ef573b8786336abc897eb5c501915f1910
-    [msvc-5.00-7303]=014e63a6a287053e299e3caef6af19b3ca320428f1dd6b44bd001d2bdf0f9e6a
+    [msvc-5.00-7022]=600f38ae6b8215a88053fb8dfc7c89993178de1b59ae82e605724dbb994f6866
+    [msvc-5.00-7303]=beb48dbb01e6dbbbca7d2c145e6a68ccd79c684149eeb3748a1f930c74601e22
     [msvc-7.00-9466]=453fae59553260c0c5cd79e333d4abb278974df040830ba737c176158c7af9ad
     [msvc-7.10-3077]=566e648d62eca82c7a035a2eb3cdcc8467480a02e4d905784dfb55eda5d7ce6f
     [msvc-6.00-9782]=78ff2ccc2c2c5f9e38cb0155811672b0a4de56f1e673ef779442ce4e89d93edb
@@ -245,8 +245,12 @@ long_names() {
 # command-line tools, headers and libraries, MFC 4.2's MFC/INCLUDE and
 # MFC/LIB, the PDB writer and the disassembler that link.exe loads
 # (msdis100.dll) from SharedIDE, and msvcp50.dll (which msdis100.dll needs)
-# from VC/REDIST, all names lower-cased. build_500 lays Service Pack 3 over
-# it.
+# and msvcrt.dll 5.00.7022 from VC/REDIST, all names lower-cased. Under Wine
+# the linker must run on this msvcrt.dll (WINEDLLOVERRIDES=msvcrt=n), not on
+# Wine's: link.exe sorts the COMDATs that /OPT:ICF folds with msvcrt's qsort
+# and keeps the first of each group of equal ones, and Wine's qsort puts
+# equal elements in a different order. build_500 lays Service Pack 3 over
+# the tree.
 build_500cd() {
     local out="$1" x="$WORK/vc5cd" f
     fetch vc50-cd1.iso "$VC50D1_URL" "$VC50D1_SHA"
@@ -255,11 +259,11 @@ build_500cd() {
     bsdtar -xf "$DL/vc50-cd1.iso" -C "$x" DEVSTUDIO/VC/BIN DEVSTUDIO/VC/INCLUDE DEVSTUDIO/VC/LIB \
         DEVSTUDIO/VC/MFC/INCLUDE DEVSTUDIO/VC/MFC/LIB \
         DEVSTUDIO/SHAREDIDE/BIN/MSPDB50.DLL DEVSTUDIO/SHAREDIDE/BIN/MSDIS100.DLL \
-        DEVSTUDIO/VC/REDIST/MSVCP50.DLL
+        DEVSTUDIO/VC/REDIST/MSVCP50.DLL DEVSTUDIO/VC/REDIST/MSVCRT.DLL
     chmod -R u+w "$x"
     for f in BIN INCLUDE LIB MFC/INCLUDE MFC/LIB; do mv "$x/DEVSTUDIO/VC/$f" "$out/$f"; done
     cp "$x/DEVSTUDIO/SHAREDIDE/BIN/MSPDB50.DLL" "$x/DEVSTUDIO/SHAREDIDE/BIN/MSDIS100.DLL" \
-        "$x/DEVSTUDIO/VC/REDIST/MSVCP50.DLL" "$out/BIN/"
+        "$x/DEVSTUDIO/VC/REDIST/MSVCP50.DLL" "$x/DEVSTUDIO/VC/REDIST/MSVCRT.DLL" "$out/BIN/"
     chmod -R u+w "$out"
     lowercase "$out/BIN" "$out/INCLUDE" "$out/LIB" "$out/MFC/INCLUDE" "$out/MFC/LIB"
     rm -rf "$x"
@@ -268,8 +272,9 @@ build_500cd() {
 # Visual C++ 5.0 SP3 (cl/c2 11.00.7303, link 5.10.7303): the RTM tree
 # (build_500cd) with Service Pack 3's English compiler and linker (VC/BIN),
 # its shared msdis100.dll and mspdb50.dll, its run-time libraries and
-# headers (all/vc) and its MFC libraries (all/vc/mfc/lib) laid over it.
-# SP3's cabinet set begins inside vssp3_1.exe.
+# headers (all/vc), its MFC libraries (all/vc/mfc/lib) and its msvcrt.dll
+# 5.00.7303 (all/vc/redist) laid over it. SP3's cabinet set begins inside
+# vssp3_1.exe.
 build_500() {
     local out="$1" x="$WORK/vc5" f
     fetch vs97sp3.zip "$VS97SP3_URL" "$VS97SP3_SHA"
@@ -296,8 +301,8 @@ PY
         cp "$x/sp3/x/VS97_SP3/all/shared/bin/$f" "$out/BIN/$f"
     done
     # SP3's run-time libraries and headers (all/vc: lib, include, bin's
-    # cvtres.exe), over the CD's, lower-case like them
-    cp "$x/sp3/x/VS97_SP3/all/vc/bin/cvtres.exe" "$out/BIN/"
+    # cvtres.exe, redist's msvcrt.dll), over the CD's, lower-case like them
+    cp "$x/sp3/x/VS97_SP3/all/vc/bin/cvtres.exe" "$x/sp3/x/VS97_SP3/all/vc/redist/msvcrt.dll" "$out/BIN/"
     cp -r "$x/sp3/x/VS97_SP3/all/vc/include/." "$out/INCLUDE/"
     cp "$x/sp3/x/VS97_SP3/all/vc/lib/"* "$out/LIB/"
     # and its MFC libraries (SP3 has no new MFC headers)
