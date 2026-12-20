@@ -14,13 +14,16 @@ make shell  # then: bash toolchain/fetch.sh icl-4.0      (just one tree)
 Each download is checked against a pinned SHA-256, and each finished tree
 against a digest of every file in it, so the result is byte-for-byte the
 toolchain this source was matched with. A tree that is already present and
-verified is left alone. The downloads (about 5.5 GB) are kept in
+verified is left alone. The downloads (about 7 GB) are kept in
 `toolchain/downloads/`, so a rerun fetches nothing; delete that directory
 once the trees are built if you want the space back. `make` checks that the
 four compiler executables exist before it starts.
 
 | Directory | What | Used for | Size |
 |---|---|---|---|
+| `msvc-4.00-5270/` | Microsoft Visual C++ 4.0, from the CD: `BIN/` (`cl.exe` 10.00.5270, back end `c2.exe`, `link.exe` 3.00.5270, the PDB writer `mspdb40.dll`, `msvcrt40.dll` 4.00.5270 for the tools), `INCLUDE/`, `LIB/` and `MFC/` (MFC 4.0: `INCLUDE/`, `LIB/`) | Shogo's `CRegMgr32` (shogosrc: the six functions in `Shogo.exe` are byte-identical with `/O2`) | 94 MB |
+| `msvc-4.10-6038/` | Microsoft Visual C++ 4.1, same layout: `cl.exe` 10.10.6038, `link.exe` 3.10.6038, `mspdb41.dll`, `msvcrt40.dll` 4.10.6038; MFC 4.1 | as `msvc-4.00-5270` | 97 MB |
+| `msvc-4.20-6166/` | Microsoft Visual C++ 4.2, same layout: `cl.exe` 10.20.6166, `link.exe` 4.20.6164, `mspdb41.dll`, `msvcrt40.dll` (it forwards to `msvcrt.dll`) and `msvcrt.dll` 4.20.6201; MFC 4.2 | as `msvc-4.00-5270` | 120 MB |
 | `msvc-5.00-7022/` | Microsoft Visual C++ 5.0 RTM, as the CD installs it: `BIN/` (`cl.exe` 11.00.7022, back end `c2.exe`, `link.exe` 5.00.7022, the PDB writer, `msvcrt.dll` 5.00.7022 for the linker), `INCLUDE/`, `LIB/` and `MFC/` (MFC 4.2: `INCLUDE/`, `LIB/`) | candidates for testing, not used by the build | 116 MB |
 | `msvc-5.00-7153/` | Microsoft Visual C++ 5.0 with Visual Studio 97 Service Pack 2: `BIN/` (`cl.exe` 11.00.7022, `c1xx.dll` 11.00.7149, back end `c2.exe` 11.00.7153, `link.exe` 5.02.7132, the PDB writer, `msvcrt.dll` 5.00.7128 for the linker), `INCLUDE/`, `LIB/` (SP2's C runtime) and `MFC/` (MFC 4.2: `INCLUDE/`, and `LIB/` with SP2's libraries) | candidates for testing, not used by the build | 119 MB |
 | `msvc-5.00-7303/` | Microsoft Visual C++ 5.0 with Visual Studio 97 Service Pack 3: `BIN/` (`cl.exe`, back end `c2.exe` 11.00.7303, `link.exe` 5.10.7303, the PDB writer, `msvcrt.dll` 5.00.7303 for the linker), `INCLUDE/`, `LIB/` (SP3's C runtime) and `MFC/` (MFC 4.2: `INCLUDE/`, and `LIB/` with SP3's `nafxcw.lib` and the other libraries) | LithRez 1.00 and TProcessor's StdLith and zlib (lithtools); Shogo and Blood II (their C runtime, and MFC in `Shogo.exe`, `ShogoSrv.exe`, `BLOOD2.EXE` and `cdaudio.dll`) | 117 MB |
@@ -53,7 +56,7 @@ four compiler executables exist before it starts.
 | `icl-9.0.022/` | Intel C++ Compiler 9.0 (build 20050809Z), same layout | candidates for testing, not used by the build | 37 MB |
 | `directmusic-5.3.1.904/` | Microsoft DirectMusic from DirectX 9.0c: `dmband`, `dmcompos`, `dmime`, `dmloader`, `dmscript`, `dmstyle`, `dmsynth`, `dmusic`, `dswave`.dll, with `SHA256SUMS`. File versions 5.3.1.904 (`dmime`, `dmusic`) and 5.3.0.900 (the rest); the directory is named after the newest | not a compiler: the modern build installs them in the game directory, renamed `ms_<name>.dll`, so the music plays under Wine and Proton without winetricks (nolfsrc `src/modern/directmusic/README.md`) | 0.7 MB |
 
-About 1,545 MB in all.
+About 1,855 MB in all.
 
 Which revision built which retail binary, and the evidence for each, is in
 each game's own `progress/COMPILERS.md` (nolfsrc's for NOLF, nolf2src's,
@@ -70,6 +73,9 @@ different (though working) code.
 
 | Directory | Driver banner | c2.dll (back end) | Era |
 |---|---|---|---|
+| `msvc-4.00-5270/` | 10.00.5270 | c2.exe 10.00 (no build number in its version resource), link 3.00.5270 | VC 4.0 (1995) |
+| `msvc-4.10-6038/` | 10.10.6038 | c2.exe 10.10, link 3.10.6038 | VC 4.1 (1996) |
+| `msvc-4.20-6166/` | 10.20.6166 | c2.exe 10.20, link 4.20.6164 | VC 4.2 (1996) |
 | `msvc-5.00-7022/` | 11.00.7022 | c2.exe 11.00 (no build number in its version resource; RTM, build 7022), link 5.00.7022 | VC5 RTM |
 | `msvc-5.00-7153/` | 11.00.7022 (SP2 has no new `cl.exe`; c1xx 11.00.7149) | c2.exe **11.00.7153**, link 5.02.7132 | VC5 + VS97 SP2 |
 | `msvc-5.00-7303/` | 11.00.7022 (SP3 has no new `cl.exe`; c1xx 11.00.7307) | c2.exe **11.00.7303**, link 5.10.7303 | VC5 + VS97 SP3 (lithrez.exe, TProcessor.exe: no Rich header, linker 5.10) |
@@ -102,6 +108,9 @@ the one that decides codegen -- check it, not the banner. Each game's
 |---|---|
 | `msvc-7.00-9466` | Visual Studio .NET 2002 Professional, February 2002 (RTM): Disc 1 ([archive.org](https://archive.org/details/X08-65717)), Disc 2 ([archive.org](https://archive.org/details/X08-65718)) and Disc 3 ([archive.org](https://archive.org/details/X08-65719)), each a 7z of a raw MDF image; `fetch.sh` reads the 2,448-byte sectors as a plain ISO. `Vc7/` lies uncompressed but is divided between the discs: Disc 1 has `bin/`, `atlmfc/` and most of `include/` and `lib/`; Disc 2 has 42 C headers; Disc 3 has `undname.exe` and `kernel32.lib`. `fetch.sh` merges the three and compares the result with the `Vc7` file list of `vs_setup.msi`. `mspdb70.dll` and `msobj10.dll` are `Common7/IDE`'s, `msvcr70.dll` and `msvcp70.dll` `Win/System`'s. The Platform SDK comes from the merge-module cabinets stored in `vs_setup.msi`, placed by `msi.py`; its `Include`/`include` and `Lib`/`lib` directories are lower-cased. Only the tools the build needs are kept from `bin/`. |
 | `msvc-7.10-3077` | Visual Studio .NET 2003 Professional, May 2003: Disc 1 ([archive.org](https://archive.org/details/X09-46364), a 7z of a raw MDF image; `fetch.sh` reads its 2,448-byte sectors as a plain ISO) and Disc 2 ([archive.org](https://archive.org/details/microsoft-visual-studio-.-net-2003-professional-disc-2), an ISO). `Vc7/{bin,include,lib,atlmfc}` lie uncompressed on the discs (Disc 2 adds `mfc71.lib` and the other MFC DLL import libraries, and `msobj71.dll`); `mspdb71.dll` is `Common7/IDE`'s, `msvcr71.dll` and `msvcp71.dll` `Win/System`'s. The Platform SDK setup installs under `Vc7/PlatformSDK` comes from the merge-module cabinets stored in `vs_setup.msi`, placed by `msi.py`; its `Include`/`include` and `Lib`/`lib` directories are lower-cased. Only the tools the build needs are kept from `bin/`. Under Wine, the C++ front end needs the native runtime DLLs beside it: with Wine's builtin `msvcp71` it never finishes. |
+| `msvc-4.00-5270` | `MSVC40.iso` (the Visual C++ 4.0 Subscription CD, 1995) of archive.org's [msvc4x](https://archive.org/details/msvc4x): `MSDEV/{BIN,INCLUDE,LIB,MFC/INCLUDE,MFC/LIB}`, without `MSDEV/BIN/IDE` (the IDE's packages), and `MSDEV/REDIST/MSVCRT40.DLL` in `BIN/` (see "Native msvcrt.dll under Wine"). The files lie uncompressed on the disc. Names lower-cased. VC 4.x objects have no `@comp.id`, and `c1xx.exe` and `c2.exe` give only "10.00" as their version: the banner of `cl.exe` gives the build. |
+| `msvc-4.10-6038` | MSDN July 1996, Disc 2, Visual C++ 4.1 ([archive.org](https://archive.org/details/MSDN_July_1996_Disc_2_Visual_C_4.1)), as for `msvc-4.00-5270`. The 4.1a and 4.1b patches (`VC41A.EXE`, `VC41B.EXE` in `Softlib/MSLFILES` of archive.org's [Softlib_2011](https://archive.org/details/Softlib_2011)) have no `cl.exe`, `c1xx.exe`, `c2.exe` or `link.exe`: they change MFC, headers, libraries and IDE files only. |
+| `msvc-4.20-6166` | `MSVC42EE1.iso` (Visual C++ 4.2 Enterprise Edition, disc 1) of [msvc4x](https://archive.org/details/msvc4x), as for `msvc-4.00-5270`, with `MSDEV/REDIST/MSVCRT.DLL` in `BIN/` too: the 4.2 `msvcrt40.dll` forwards to it. The 4.2b patch (`VC42B.EXE`, September 1996, in the same `Softlib/MSLFILES`) changes MFC, the SDK headers and libraries and some IDE files, not `cl.exe`, `c1xx.exe`, `c2.exe` or `link.exe`; its files are binary patches (`.RTP`) that only its own Windows patch program applies, so no tree has them. Microsoft's article Q156934 names only the 4.2a and 4.2b patches: no 4.2c was found. |
 | `msvc-5.00-7022` | Visual C++ 5.0 Enterprise Edition CD 1 ([archive.org](https://archive.org/details/microsoft-visual-cpp-5.0-enterprise)): `DEVSTUDIO/VC/{BIN,INCLUDE,LIB,MFC/INCLUDE,MFC/LIB}`, `SHAREDIDE/BIN/MSPDB50.DLL` and `MSDIS100.DLL` (which `link.exe` loads), and `VC/REDIST/MSVCP50.DLL` (which `MSDIS100.DLL` loads). Names lower-cased. `BIN/msvcrt.dll` is `VC/REDIST/MSVCRT.DLL`, 5.00.7022 (the same file as `icl-4.5/BIN/Msvcrt.dll`), for the linker (see "Native msvcrt.dll under Wine"). The `msvc-5.00-7303` tree starts as this tree. `c1.dll`, `c1xx.dll` and `c2.exe` give only "11.00" as their version, and VC5 objects have no `@comp.id`: only the banners of `cl.exe` (11.00.7022) and `link.exe` (5.00.7022) give the build. |
 | `msvc-5.00-7303` | The `msvc-5.00-7022` tree (`fetch.sh` builds it again from the CD). Over it, from the Visual Studio 97 Service Pack 3 zip ([archive.org](https://archive.org/details/vs97sp3); its cabinets begin inside `vssp3_1.exe`): the English compiler and linker (`enu/vc/bin`), `msdis100.dll` and `mspdb50.dll` (`all/shared/bin`), the C runtime, its headers and `cvtres.exe` (`all/vc`), and the MFC libraries (`all/vc/mfc/lib`; SP3 has no new MFC headers). `BIN/msvcrt.dll` is SP3's `all/vc/redist/msvcrt.dll`, 5.00.7303, for the linker (see "Native msvcrt.dll under Wine"). Names lower-cased. SP3's `nafxcw.lib` is the MFC of the Shogo and Blood II images: `libscan.py` finds 506 of its functions at one address in `Shogo.exe` (Visual C++ 5.0 CD: 471, SP2: 499, the October 1997 Technology Preview: 327, VC6: 243), 782 in `ShogoSrv.exe`, 347 in `cdaudio.dll` and 481 in `BLOOD2.EXE`, more than any other. |
 | `msvc-5.00-7153` | The `msvc-5.00-7022` tree (`fetch.sh` builds it again from the CD). Over it, from the `VSSP2/` folder of the disc that archive.org holds as [ms-vc50tp-ie40](https://archive.org/details/ms-vc50tp-ie40) (`VC_TECH_PRE.ISO`, which also has the Visual C++ 5.0 Technology Preview and Internet Explorer 4.0), where Visual Studio 97 Service Pack 2 lies uncompressed: the English compiler and linker (`ENU/VC/BIN`: `c1.dll` 11.00.7113, `c1xx.dll` 11.00.7149, `c2.exe` 11.00.7153, `cvpack.exe`, `link.exe` 5.02.7132), `MSDIS100.DLL` and `MSPDB50.DLL` (`ALL/SHARED/BIN`), the C runtime and its headers (`ALL/VC/LIB`, `ALL/VC/INCLUDE`) and the MFC libraries (`ALL/VC/MFC/LIB`; SP2 has no new MFC headers). `BIN/msvcrt.dll` is SP2's `ALL/VC/REDIST/MSVCRT.DLL`, 5.00.7128, for the linker (see "Native msvcrt.dll under Wine"). Names lower-cased. SP2 has no `cl.exe`. |
@@ -148,6 +157,13 @@ Microsoft's `msvcrt.dll` in `BIN/`, beside `link.exe`. Run `link.exe` and
 directory of the executable first, so the linker then uses the tree's
 `BIN/msvcrt.dll`. To make sure, run with `WINEDEBUG=+loaddll`: the log
 must show `BIN\MSVCRT.dll` as `native`.
+
+The VC 4.x tools import `qsort` from `MSVCRT40.dll`. Each VC 4.x tree has
+Microsoft's `msvcrt40.dll` in `BIN/`. Use `WINEDLLOVERRIDES='msvcrt40=n'`
+with `msvc-4.00-5270` and `msvc-4.10-6038`. The 4.2 `msvcrt40.dll` sends
+its functions to `msvcrt.dll`, so `msvc-4.20-6166` also has `msvcrt.dll`
+4.20.6201 in `BIN/`: use `WINEDLLOVERRIDES='msvcrt40,msvcrt=n'`. The log
+of `WINEDEBUG=+loaddll` must show the DLLs of `BIN\` as `native`.
 
 ## Wanted: Intel C++ 5.0
 

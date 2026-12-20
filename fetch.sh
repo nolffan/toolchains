@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Assemble toolchain/ from public copies of the original compiler media.
 #
-#   bash toolchain/fetch.sh [--force] [msvc-5.00-7022] [msvc-5.00-7153] [msvc-5.00-7303] [msvc-7.00-9466] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
+#   bash toolchain/fetch.sh [--force] [msvc-4.00-5270] [msvc-4.10-6038] [msvc-4.20-6166] [msvc-5.00-7022] [msvc-5.00-7153] [msvc-5.00-7303] [msvc-7.00-9466] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
 #                           [msvc-6.00-8966] [msvc-6.00-9044] [msvc-6.00-8168-c1xx7307] [dxsdk-6.0] [dxsdk-8.0] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-3.0] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
 #                           [icl-8.0.046] [icl-9.0.022] [directmusic-5.3.1.904]
 #                           [maxsdk-3.0] [maxsdk-4.0] [maxsdk-5.1] [maya-1.0-devkit] [maya-3.0-devkit] [maya-4.0-devkit]
@@ -11,7 +11,7 @@
 # it builds every tree. A tree that is already present and matches its
 # digest is left alone; one that does not match is an error unless --force.
 #
-# Downloads (about 3.5 GB) are verified by SHA-256 and kept in
+# Downloads (about 7 GB) are verified by SHA-256 and kept in
 # toolchain/downloads/ so a rerun fetches nothing; delete that directory once
 # the trees are built if you want the space back. Every finished tree is
 # checked against a digest of its full contents (every file's SHA-256), so
@@ -34,6 +34,15 @@ VS6SP4_URL='https://archive.org/download/X05-86594/2000-08_X05-86594_X05-86829_v
 VS6SP4_SHA=d67c8795c59fcbf0d67c468cb747bc28a9f15cb88a532896c1449e1e6da7251a
 VS6SP5_URL='https://archive.org/download/vs6sp5/vs6sp5.exe'
 VS6SP5_SHA=10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604
+# Visual C++ 4.0 (cl 10.00.5270, the Subscription CD of 1995), 4.1 (cl
+# 10.10.6038, MSDN July 1996, Disc 2) and 4.2 (cl 10.20.6166, the Enterprise
+# Edition, disc 1), whose MSDEV/ trees lie uncompressed on the discs.
+VC40_URL='https://archive.org/download/msvc4x/MSVC40.iso'
+VC40_SHA=961326efbfbd299794e2cbb102e9ff3bfe78ebf91a11b89978095f59e0aea93e
+VC41_URL='https://archive.org/download/MSDN_July_1996_Disc_2_Visual_C_4.1/MSDN_July_1996_Disc_2_Visual_C%2B%2B_4.1.iso'
+VC41_SHA=babbcd7dcefec092c6168330a9b7b7157b05baea20fe5c593992d0e50ddc1e72
+VC42_URL='https://archive.org/download/msvc4x/MSVC42EE1.iso'
+VC42_SHA=fdf6c4f696f80759a9a1d7d1aa0b6b6d455debd4fa12b6d1711799a2ca1320a3
 # Visual C++ 5.0 Enterprise Edition CD 1 (1997; the RTM, msvc-5.00-7022) and
 # Visual Studio 97 Service Pack 3 (December 1997), for LithRez 1.00 (1998,
 # link 5.10.7303).
@@ -149,6 +158,9 @@ MSVC600_URL="https://codeload.github.com/itsmattkc/MSVC600/tar.gz/$MSVC600_COMMI
 
 # --- the finished trees: SHA-256 over `sha256sum` of every file, sorted -----
 declare -A TREE_SHA=(
+    [msvc-4.00-5270]=2e3708a9aa0e42ee59f73de8881cf1aae433e8942e4958d0cb2511114b830e77
+    [msvc-4.10-6038]=7eb93003f09ba2aeebce59e0d0a27594402d195edd27997d005025d5e9c02d2e
+    [msvc-4.20-6166]=aa37e4e65099bf9b59675152491f4235ea55e6db9056b399221b297c4c21f6cc
     [msvc-5.00-7022]=600f38ae6b8215a88053fb8dfc7c89993178de1b59ae82e605724dbb994f6866
     [msvc-5.00-7153]=293a3d9d24dd49b9116f36129462b3824d95450d2b0453c6ae62237cddef24fc
     [msvc-5.00-7303]=beb48dbb01e6dbbbca7d2c145e6a68ccd79c684149eeb3748a1f930c74601e22
@@ -181,9 +193,10 @@ declare -A TREE_SHA=(
     [maya-3.0-devkit]=f48a4cff2fdd7d940376ed22ece6f7657e00d13fd0a77aa3efaad8bd9b392f88
     [maya-4.0-devkit]=a8c95d7e5bd252520ee8a3f5354a5390e894fbc983b62a5082a3651d514d3581
 )
-ALL=(msvc-5.00-7022 msvc-5.00-7153 msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 msvc-6.00-8168-c1xx7307 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-3.0 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
+ALL=(msvc-4.00-5270 msvc-4.10-6038 msvc-4.20-6166 msvc-5.00-7022 msvc-5.00-7153 msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 msvc-6.00-8168-c1xx7307 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-3.0 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
 # What each tree's build needs beyond curl, sha256sum and python3.
 declare -A NEEDS=(
+    [msvc-4.00-5270]="bsdtar" [msvc-4.10-6038]="bsdtar" [msvc-4.20-6166]="bsdtar"
     [msvc-5.00-7022]="bsdtar" [msvc-5.00-7153]="bsdtar" [msvc-5.00-7303]="bsdtar cabextract"
     [msvc-7.00-9466]="7z cabextract" [msvc-7.10-3077]="bsdtar 7z cabextract unar unshield" [msvc-6.00-9782]="" [msvc-6.00-8168]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8447]="bsdtar 7z cabextract unar unshield" [msvc-6.00-8799]="bsdtar 7z cabextract unar unshield"
@@ -252,6 +265,28 @@ long_names() {
     for p in "${INCLUDE_LONG_NAMES[@]}"; do
         [ ! -f "$1/${p%%:*}" ] || mv -f "$1/${p%%:*}" "$1/${p#*:}"
     done
+}
+
+# Visual C++ 4.x: build_vc4 OUT ISO URL SHA DLL...: the disc's MSDEV/BIN
+# (without BIN/IDE, the IDE's packages), INCLUDE, LIB, MFC/INCLUDE and
+# MFC/LIB, names lower-cased, and the named run-time DLLs of MSDEV/REDIST
+# in BIN/. cl.exe, c1xx.exe, c2.exe and link.exe import MSVCRT40.dll (in
+# 4.2 it forwards to MSVCRT.DLL 4.20, so that goes in BIN/ too); link.exe
+# sorts with its qsort, so, as with VC5, run the tools on these DLLs:
+# WINEDLLOVERRIDES='msvcrt40=n' (4.0, 4.1) or 'msvcrt40,msvcrt=n' (4.2).
+build_vc4() {
+    local out="$1" iso="$2" url="$3" sha="$4" x="$WORK/vc4" f
+    shift 4
+    fetch "$iso" "$url" "$sha"
+    rm -rf "$x"
+    mkdir -p "$x" "$out/MFC"
+    bsdtar -xf "$DL/$iso" -C "$x" --exclude 'MSDEV/BIN/IDE' MSDEV/BIN MSDEV/INCLUDE MSDEV/LIB \
+        MSDEV/MFC/INCLUDE MSDEV/MFC/LIB "${@/#/MSDEV/REDIST/}"
+    chmod -R u+w "$x"
+    for f in BIN INCLUDE LIB MFC/INCLUDE MFC/LIB; do mv "$x/MSDEV/$f" "$out/$f"; done
+    for f in "$@"; do cp "$x/MSDEV/REDIST/$f" "$out/BIN/"; done
+    lowercase "$out/BIN" "$out/INCLUDE" "$out/LIB" "$out/MFC/INCLUDE" "$out/MFC/LIB"
+    rm -rf "$x"
 }
 
 # Visual C++ 5.0 RTM (cl 11.00.7022, link 5.00.7022): CD 1's DevStudio/VC
@@ -1047,6 +1082,9 @@ build() {
     echo "== $name"
     rm -rf "$tmp"
     case "$name" in
+        msvc-4.00-5270) build_vc4 "$tmp" vc40.iso "$VC40_URL" "$VC40_SHA" MSVCRT40.DLL ;;
+        msvc-4.10-6038) build_vc4 "$tmp" vc41-msdn9607d2.iso "$VC41_URL" "$VC41_SHA" MSVCRT40.DLL ;;
+        msvc-4.20-6166) build_vc4 "$tmp" vc42-ee1.iso "$VC42_URL" "$VC42_SHA" MSVCRT40.DLL MSVCRT.DLL ;;
         msvc-5.00-7022) build_500cd "$tmp" ;;
         msvc-5.00-7153) build_500sp2 "$tmp" ;;
         msvc-5.00-7303) build_500 "$tmp" ;;
@@ -1092,7 +1130,7 @@ for a in "$@"; do
     case "$a" in
         --force) FORCE=1 ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        msvc-5.00-7022|msvc-5.00-7153|msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|msvc-6.00-8168-c1xx7307|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-3.0|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
+        msvc-4.00-5270|msvc-4.10-6038|msvc-4.20-6166|msvc-5.00-7022|msvc-5.00-7153|msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|msvc-6.00-8168-c1xx7307|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-3.0|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
             targets+=("$a") ;;
         *) die "unknown argument: $a (try --help)" ;;
     esac
