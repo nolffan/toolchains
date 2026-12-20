@@ -2,7 +2,7 @@
 # Assemble toolchain/ from public copies of the original compiler media.
 #
 #   bash toolchain/fetch.sh [--force] [msvc-5.00-7303] [msvc-7.00-9466] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
-#                           [msvc-6.00-8966] [msvc-6.00-9044] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
+#                           [msvc-6.00-8966] [msvc-6.00-9044] [dxsdk-6.0] [dxsdk-8.0] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
 #                           [icl-8.0.046] [icl-9.0.022] [directmusic-5.3.1.904]
 #                           [maxsdk-3.0] [maxsdk-4.0] [maxsdk-5.1] [maya-1.0-devkit] [maya-3.0-devkit] [maya-4.0-devkit]
 #
@@ -58,6 +58,17 @@ VS70D2_URL='https://archive.org/download/X08-65718/2002-02_X08-65718_X08-49474_V
 VS70D2_SHA=7e6f479b2df7cafa0ade8b0d20c0dc5be9dbdc6c737e26347989390fd76c8f6a
 VS70D3_URL='https://archive.org/download/X08-65719/2002-02_X08-65719_X08-49475_VSPROD3.7z'
 VS70D3_SHA=a39a04c32d7228f64df0d38389e0107f2fb16f99cadd187622fc87023b46fcd7
+# The DirectX 6.0 SDK CD (July 1998), for Shogo and Blood II: its INCLUDE/
+# and LIB/ lie uncompressed on the disc. Its import libraries (ddraw,
+# dsound, dplayx, d3dim) are lib 5.12.8034, the "linker 5.12 build 8034"
+# rows of those games' images; 6.1's are the same build.
+DXSDK60_URL='https://archive.org/download/dx-6-sdk/Dx6SDK.iso'
+DXSDK60_SHA=f592938992031fd0e68ecd34211b0c14f902ac3b346a50720ba16b3e12245abe
+# The DirectX 8.0 SDK (November 2000), a self-extracting zip. Its d3dx8.lib
+# is cl 13.00.8830, and its import libraries are tool 0x25 build 8755: the
+# rows of Die Hard's and KISS's engines and of AvP2's d3d.ren.
+DXSDK80_URL='https://archive.org/download/dx8sdk/dx8sdk.exe'
+DXSDK80_SHA=719f8fe4f02af5f435aac4a90bf9ef958210e6bd1d1e9715f26d13b10a73cb6c
 DXSDK81_URL='https://archive.org/download/dx81sdk_full/dx81sdk_full.exe'
 DXSDK81_SHA=73f6791e0ae7f8a1d74f71d8ebe517a79c0cbf03fd344424696fd7a3816d2d02
 # The DirectX 9.0 SDK (December 2002), a self-extracting zip. 9.0a and 9.0b
@@ -135,6 +146,8 @@ declare -A TREE_SHA=(
     [msvc-6.00-8799]=01a57583a0fcfddde94d7d823c56b2df3976a4bff0bcaaf3dfe17d28f39d1ec4
     [msvc-6.00-8966]=43aa462a12e7dfc72055ee8253a11a995d8c092f61a2ccc2985bb1150d39a3ca
     [msvc-6.00-9044]=41ba040bfa329c9d33d780b38cf99b2b976e05391961e702ff879c247ec59793
+    [dxsdk-6.0]=00cd6980c0a9d4c83c6b263cd5c4038453efbc48f88d115276819d946538215c
+    [dxsdk-8.0]=9669c34688b8396e63b438d8b41b06494decb47a940ab4c05f42093f615ca832
     [dxsdk-8.1]=f086a340ad92e84b0e28325088c47247ae4048467e5cee6208cb396028c17df8
     [dxsdk-9.0]=e6e801bed8c67a6b15ab6154b2a3b4b830fb9df7a3ec612ee0cc6074f81992ea
     [icl-2.4]=a1a5956d4e1f19abd127ca6e0ef9e384ebef7df85adfc286cd77e87f5423ef7a
@@ -152,14 +165,14 @@ declare -A TREE_SHA=(
     [maya-3.0-devkit]=f48a4cff2fdd7d940376ed22ece6f7657e00d13fd0a77aa3efaad8bd9b392f88
     [maya-4.0-devkit]=a8c95d7e5bd252520ee8a3f5354a5390e894fbc983b62a5082a3651d514d3581
 )
-ALL=(msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
+ALL=(msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
 # What each tree's build needs beyond curl, sha256sum and python3.
 declare -A NEEDS=(
     [msvc-5.00-7303]="bsdtar cabextract"
     [msvc-7.00-9466]="7z cabextract" [msvc-7.10-3077]="bsdtar 7z cabextract unar unshield" [msvc-6.00-9782]="" [msvc-6.00-8168]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8447]="bsdtar 7z cabextract unar unshield" [msvc-6.00-8799]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8966]="bsdtar 7z cabextract unar unshield"
-    [msvc-6.00-9044]="bsdtar 7z cabextract unar unshield" [dxsdk-8.1]="7z" [dxsdk-9.0]="" [icl-2.4]="" [icl-4.0]="7z unar unshield"
+    [msvc-6.00-9044]="bsdtar 7z cabextract unar unshield" [dxsdk-6.0]="7z" [dxsdk-8.0]="" [dxsdk-8.1]="7z" [dxsdk-9.0]="" [icl-2.4]="" [icl-4.0]="7z unar unshield"
     [icl-4.5]="7z cabextract unar unshield" [icl-5.0.1]="unshield" [icl-6.0.078]="7z unshield" [icl-8.0.046]="7z"
     [icl-9.0.022]="7z" [directmusic-5.3.1.904]="7z cabextract"
     [maxsdk-3.0]="" [maxsdk-4.0]="" [maxsdk-5.1]="" [maya-1.0-devkit]="unshield" [maya-3.0-devkit]="unshield" [maya-4.0-devkit]="unshield"
@@ -577,6 +590,38 @@ for n in z.namelist():
 PY
 }
 
+# The DirectX 6.0 SDK (July 1998): INCLUDE/, LIB/ (with its Borland
+# libraries in LIB/BORLAND/) and DXREADME.TXT from the SDK CD, lower-cased
+# like the VC5 tree they are used with.
+build_dxsdk60() {
+    local out="$1"
+    fetch Dx6SDK.iso "$DXSDK60_URL" "$DXSDK60_SHA"
+    mkdir -p "$out"
+    # (bsdtar reads no entries from this ISO; 7z does)
+    7z x -y -o"$out" "$DL/Dx6SDK.iso" INCLUDE LIB DXREADME.TXT >/dev/null
+    chmod -R u+w "$out"
+    lowercase "$out"
+}
+
+# The DirectX 8.0 SDK (November 2000): its include/ and lib/ as shipped, and
+# its readme, read out of the self-extracting zip with python3.
+build_dxsdk80() {
+    local out="$1"
+    fetch dx8sdk.exe "$DXSDK80_URL" "$DXSDK80_SHA"
+    mkdir -p "$out"
+    python3 -I - "$DL/dx8sdk.exe" "$out" <<'PY'
+import os, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+for n in z.namelist():
+    if n.endswith('/') or not (n.startswith(('include/', 'lib/')) or n == 'dxreadme.txt'):
+        continue
+    dest = os.path.join(sys.argv[2], n)
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(dest, 'wb') as f:
+        f.write(z.read(n))
+PY
+}
+
 build_dxsdk81() {
     local out="$1" x="$WORK/dx81"
     fetch dx81sdk_full.exe "$DXSDK81_URL" "$DXSDK81_SHA"
@@ -897,6 +942,8 @@ build() {
         msvc-6.00-8799) build_8799 "$tmp" ;;
         msvc-6.00-8966) build_8966 "$tmp" ;;
         msvc-6.00-9044) build_9044 "$tmp" ;;
+        dxsdk-6.0)      build_dxsdk60 "$tmp" ;;
+        dxsdk-8.0)      build_dxsdk80 "$tmp" ;;
         dxsdk-8.1)      build_dxsdk81 "$tmp" ;;
         dxsdk-9.0)      build_dxsdk90 "$tmp" ;;
         icl-2.4)        build_icl24 "$tmp" ;;
@@ -927,7 +974,7 @@ for a in "$@"; do
     case "$a" in
         --force) FORCE=1 ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
+        msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
             targets+=("$a") ;;
         *) die "unknown argument: $a (try --help)" ;;
     esac
