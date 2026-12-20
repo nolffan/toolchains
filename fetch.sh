@@ -137,7 +137,7 @@ MSVC600_URL="https://codeload.github.com/itsmattkc/MSVC600/tar.gz/$MSVC600_COMMI
 
 # --- the finished trees: SHA-256 over `sha256sum` of every file, sorted -----
 declare -A TREE_SHA=(
-    [msvc-5.00-7303]=a9256c6db678444e64a0cd5dfe776fc2a1987d945e480585026e3b64e90f6f8c
+    [msvc-5.00-7303]=014e63a6a287053e299e3caef6af19b3ca320428f1dd6b44bd001d2bdf0f9e6a
     [msvc-7.00-9466]=453fae59553260c0c5cd79e333d4abb278974df040830ba737c176158c7af9ad
     [msvc-7.10-3077]=566e648d62eca82c7a035a2eb3cdcc8467480a02e4d905784dfb55eda5d7ce6f
     [msvc-6.00-9782]=78ff2ccc2c2c5f9e38cb0155811672b0a4de56f1e673ef779442ce4e89d93edb
@@ -238,7 +238,8 @@ long_names() {
 }
 
 # Visual C++ 5.0 SP3 (cl/c2 11.00.7303, link 5.10.7303): CD 1's DevStudio/VC
-# command-line tools, headers and libraries, with the PDB writer from
+# command-line tools, headers and libraries (and MFC 4.2's MFC/INCLUDE and
+# MFC/LIB, with SP3's all/vc/mfc/lib laid over them), with the PDB writer from
 # SharedIDE, Service Pack 3's English compiler and linker (VC/BIN), its
 # run-time libraries and headers (all/vc) and its shared msdis100.dll and
 # mspdb50.dll laid over them, and msvcp50.dll (which
@@ -250,9 +251,11 @@ build_500() {
     fetch vs97sp3.zip "$VS97SP3_URL" "$VS97SP3_SHA"
     mkdir -p "$x/sp3" "$out"
     bsdtar -xf "$DL/vc50-cd1.iso" -C "$x" DEVSTUDIO/VC/BIN DEVSTUDIO/VC/INCLUDE DEVSTUDIO/VC/LIB \
+        DEVSTUDIO/VC/MFC/INCLUDE DEVSTUDIO/VC/MFC/LIB \
         DEVSTUDIO/SHAREDIDE/BIN/MSPDB50.DLL DEVSTUDIO/VC/REDIST/MSVCP50.DLL
     chmod -R u+w "$x"
-    for f in BIN INCLUDE LIB; do mv "$x/DEVSTUDIO/VC/$f" "$out/$f"; done
+    mkdir -p "$out/MFC"
+    for f in BIN INCLUDE LIB MFC/INCLUDE MFC/LIB; do mv "$x/DEVSTUDIO/VC/$f" "$out/$f"; done
     cp "$x/DEVSTUDIO/SHAREDIDE/BIN/MSPDB50.DLL" "$x/DEVSTUDIO/VC/REDIST/MSVCP50.DLL" "$out/BIN/"
     bsdtar -xf "$DL/vs97sp3.zip" -C "$x/sp3"
     python3 - "$x/sp3/vssp3_1.exe" "$x/sp3/VSSP3_1.cab" <<'PY'
@@ -274,14 +277,17 @@ PY
         cp "$x/sp3/x/VS97_SP3/all/shared/bin/$f" "$out/BIN/$(echo $f | tr a-z A-Z)"
     done
     chmod -R u+w "$out"
-    lowercase "$out/BIN" "$out/INCLUDE" "$out/LIB"
+    lowercase "$out/BIN" "$out/INCLUDE" "$out/LIB" "$out/MFC/INCLUDE" "$out/MFC/LIB"
     # SP3's run-time libraries and headers (all/vc: lib, include, bin's
     # cvtres.exe), over the CD's, lower-case like them
     cp "$x/sp3/x/VS97_SP3/all/vc/bin/cvtres.exe" "$out/BIN/"
     cp -r "$x/sp3/x/VS97_SP3/all/vc/include/." "$out/INCLUDE/"
     cp "$x/sp3/x/VS97_SP3/all/vc/lib/"* "$out/LIB/"
+    # and its MFC libraries (SP3 has no new MFC headers)
+    [ -d "$x/sp3/x/VS97_SP3/all/vc/mfc/lib" ] || die "vs97sp3.zip has no all/vc/mfc/lib"
+    cp "$x/sp3/x/VS97_SP3/all/vc/mfc/lib/"* "$out/MFC/LIB/"
     chmod -R u+w "$out"
-    lowercase "$out/INCLUDE" "$out/LIB"
+    lowercase "$out/INCLUDE" "$out/LIB" "$out/MFC/LIB"
     rm -rf "$x"
 }
 
