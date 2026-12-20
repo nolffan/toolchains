@@ -2,7 +2,7 @@
 # Assemble toolchain/ from public copies of the original compiler media.
 #
 #   bash toolchain/fetch.sh [--force] [msvc-5.00-7303] [msvc-7.00-9466] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
-#                           [msvc-6.00-8966] [msvc-6.00-9044] [dxsdk-6.0] [dxsdk-8.0] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
+#                           [msvc-6.00-8966] [msvc-6.00-9044] [msvc-6.00-8168-c1xx7307] [dxsdk-6.0] [dxsdk-8.0] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
 #                           [icl-8.0.046] [icl-9.0.022] [directmusic-5.3.1.904]
 #                           [maxsdk-3.0] [maxsdk-4.0] [maxsdk-5.1] [maya-1.0-devkit] [maya-3.0-devkit] [maya-4.0-devkit]
 #
@@ -146,6 +146,7 @@ declare -A TREE_SHA=(
     [msvc-6.00-8799]=01a57583a0fcfddde94d7d823c56b2df3976a4bff0bcaaf3dfe17d28f39d1ec4
     [msvc-6.00-8966]=43aa462a12e7dfc72055ee8253a11a995d8c092f61a2ccc2985bb1150d39a3ca
     [msvc-6.00-9044]=41ba040bfa329c9d33d780b38cf99b2b976e05391961e702ff879c247ec59793
+    [msvc-6.00-8168-c1xx7307]=c46d2632f8e19ebe7ab5a94283d5930c6c4674bec3ea86090119d02a90baae83
     [dxsdk-6.0]=00cd6980c0a9d4c83c6b263cd5c4038453efbc48f88d115276819d946538215c
     [dxsdk-8.0]=9669c34688b8396e63b438d8b41b06494decb47a940ab4c05f42093f615ca832
     [dxsdk-8.1]=f086a340ad92e84b0e28325088c47247ae4048467e5cee6208cb396028c17df8
@@ -165,14 +166,15 @@ declare -A TREE_SHA=(
     [maya-3.0-devkit]=f48a4cff2fdd7d940376ed22ece6f7657e00d13fd0a77aa3efaad8bd9b392f88
     [maya-4.0-devkit]=a8c95d7e5bd252520ee8a3f5354a5390e894fbc983b62a5082a3651d514d3581
 )
-ALL=(msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
+ALL=(msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 msvc-6.00-8168-c1xx7307 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
 # What each tree's build needs beyond curl, sha256sum and python3.
 declare -A NEEDS=(
     [msvc-5.00-7303]="bsdtar cabextract"
     [msvc-7.00-9466]="7z cabextract" [msvc-7.10-3077]="bsdtar 7z cabextract unar unshield" [msvc-6.00-9782]="" [msvc-6.00-8168]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8447]="bsdtar 7z cabextract unar unshield" [msvc-6.00-8799]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8966]="bsdtar 7z cabextract unar unshield"
-    [msvc-6.00-9044]="bsdtar 7z cabextract unar unshield" [dxsdk-6.0]="7z" [dxsdk-8.0]="" [dxsdk-8.1]="7z" [dxsdk-9.0]="" [icl-2.4]="" [icl-4.0]="7z unar unshield"
+    [msvc-6.00-9044]="bsdtar 7z cabextract unar unshield"
+    [msvc-6.00-8168-c1xx7307]="bsdtar 7z cabextract unar unshield" [dxsdk-6.0]="7z" [dxsdk-8.0]="" [dxsdk-8.1]="7z" [dxsdk-9.0]="" [icl-2.4]="" [icl-4.0]="7z unar unshield"
     [icl-4.5]="7z cabextract unar unshield" [icl-5.0.1]="unshield" [icl-6.0.078]="7z unshield" [icl-8.0.046]="7z"
     [icl-9.0.022]="7z" [directmusic-5.3.1.904]="7z cabextract"
     [maxsdk-3.0]="" [maxsdk-4.0]="" [maxsdk-5.1]="" [maya-1.0-devkit]="unshield" [maya-3.0-devkit]="unshield" [maya-4.0-devkit]="unshield"
@@ -426,6 +428,29 @@ build_9044() {
     done
     chmod -R u+w "$out"
     rm -rf "$x"
+}
+
+# VC6 RTM's driver and back end (cl.exe, c2.dll 12.00.8168) with Visual C++
+# 5.0 SP3's C++ front end (c1xx.dll 11.00.7307) and the PDB writer that front
+# end loads (mspdb50.dll): the msvc-6.00-8168 tree with those two files of
+# msvc-5.00-7303 laid into BIN/. A C++ object it compiles carries @comp.id
+# "C" (0x0a) build 8168, as the Shogo 2.2 game objects do (shogosrc
+# progress/COMPILERS.md); VC6's own c1xx.dll writes C++ (0x0b). The driver
+# still defines _MSC_VER 1200: a build that wants VC5's 1100 passes
+# /D_MSC_VER=1100. Verified trees already here are copied rather than built
+# again.
+build_8168c1xx() {
+    local out="$1" t f
+    for t in msvc-6.00-8168 msvc-5.00-7303; do
+        if [ ! -d "$TC/$t" ] || [ "$(tree_sha "$TC/$t")" != "${TREE_SHA[$t]}" ]; then
+            build "$t"
+        fi
+    done
+    cp -a "$TC/msvc-6.00-8168" "$out"
+    for f in c1xx.dll mspdb50.dll; do
+        cp "$TC/msvc-5.00-7303/BIN/$f" "$out/BIN/$f"
+    done
+    chmod -R u+w "$out"
 }
 
 # Visual C++ .NET 2003 (cl/c2 13.10.3077, link 7.10.3077): the command-line
@@ -948,6 +973,7 @@ build() {
         msvc-6.00-8799) build_8799 "$tmp" ;;
         msvc-6.00-8966) build_8966 "$tmp" ;;
         msvc-6.00-9044) build_9044 "$tmp" ;;
+        msvc-6.00-8168-c1xx7307) build_8168c1xx "$tmp" ;;
         dxsdk-6.0)      build_dxsdk60 "$tmp" ;;
         dxsdk-8.0)      build_dxsdk80 "$tmp" ;;
         dxsdk-8.1)      build_dxsdk81 "$tmp" ;;
@@ -980,7 +1006,7 @@ for a in "$@"; do
     case "$a" in
         --force) FORCE=1 ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
+        msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|msvc-6.00-8168-c1xx7307|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
             targets+=("$a") ;;
         *) die "unknown argument: $a (try --help)" ;;
     esac
