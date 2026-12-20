@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Assemble toolchain/ from public copies of the original compiler media.
 #
-#   bash toolchain/fetch.sh [--force] [msvc-5.00-7303] [msvc-7.00-9466] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
+#   bash toolchain/fetch.sh [--force] [msvc-5.00-7022] [msvc-5.00-7303] [msvc-7.00-9466] [msvc-7.10-3077] [msvc-6.00-9782] [msvc-6.00-8168] [msvc-6.00-8447]
 #                           [msvc-6.00-8966] [msvc-6.00-9044] [msvc-6.00-8168-c1xx7307] [dxsdk-6.0] [dxsdk-8.0] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
 #                           [icl-8.0.046] [icl-9.0.022] [directmusic-5.3.1.904]
 #                           [maxsdk-3.0] [maxsdk-4.0] [maxsdk-5.1] [maya-1.0-devkit] [maya-3.0-devkit] [maya-4.0-devkit]
@@ -34,8 +34,9 @@ VS6SP4_URL='https://archive.org/download/X05-86594/2000-08_X05-86594_X05-86829_v
 VS6SP4_SHA=d67c8795c59fcbf0d67c468cb747bc28a9f15cb88a532896c1449e1e6da7251a
 VS6SP5_URL='https://archive.org/download/vs6sp5/vs6sp5.exe'
 VS6SP5_SHA=10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604
-# Visual C++ 5.0 Enterprise Edition CD 1 (1997) and Visual Studio 97 Service
-# Pack 3 (December 1997), for LithRez 1.00 (1998, link 5.10.7303).
+# Visual C++ 5.0 Enterprise Edition CD 1 (1997; the RTM, msvc-5.00-7022) and
+# Visual Studio 97 Service Pack 3 (December 1997), for LithRez 1.00 (1998,
+# link 5.10.7303).
 VC50D1_URL='https://archive.org/download/microsoft-visual-cpp-5.0-enterprise/microsoft-visual-c%2B%2B-5.0-enterprise-edition-cd1.iso'
 VC50D1_SHA=b570a6733f4bd50af4b01594c063294d0808ac2708d66daa34ce176c673c981a
 VS97SP3_URL='https://archive.org/download/vs97sp3/vs97sp3.zip'
@@ -137,6 +138,7 @@ MSVC600_URL="https://codeload.github.com/itsmattkc/MSVC600/tar.gz/$MSVC600_COMMI
 
 # --- the finished trees: SHA-256 over `sha256sum` of every file, sorted -----
 declare -A TREE_SHA=(
+    [msvc-5.00-7022]=2d64e9de879d6e8e46a9d14cba20f8ef573b8786336abc897eb5c501915f1910
     [msvc-5.00-7303]=014e63a6a287053e299e3caef6af19b3ca320428f1dd6b44bd001d2bdf0f9e6a
     [msvc-7.00-9466]=453fae59553260c0c5cd79e333d4abb278974df040830ba737c176158c7af9ad
     [msvc-7.10-3077]=566e648d62eca82c7a035a2eb3cdcc8467480a02e4d905784dfb55eda5d7ce6f
@@ -166,10 +168,10 @@ declare -A TREE_SHA=(
     [maya-3.0-devkit]=f48a4cff2fdd7d940376ed22ece6f7657e00d13fd0a77aa3efaad8bd9b392f88
     [maya-4.0-devkit]=a8c95d7e5bd252520ee8a3f5354a5390e894fbc983b62a5082a3651d514d3581
 )
-ALL=(msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 msvc-6.00-8168-c1xx7307 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
+ALL=(msvc-5.00-7022 msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 msvc-6.00-8168-c1xx7307 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
 # What each tree's build needs beyond curl, sha256sum and python3.
 declare -A NEEDS=(
-    [msvc-5.00-7303]="bsdtar cabextract"
+    [msvc-5.00-7022]="bsdtar" [msvc-5.00-7303]="bsdtar cabextract"
     [msvc-7.00-9466]="7z cabextract" [msvc-7.10-3077]="bsdtar 7z cabextract unar unshield" [msvc-6.00-9782]="" [msvc-6.00-8168]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8447]="bsdtar 7z cabextract unar unshield" [msvc-6.00-8799]="bsdtar 7z cabextract unar unshield"
     [msvc-6.00-8966]="bsdtar 7z cabextract unar unshield"
@@ -239,26 +241,41 @@ long_names() {
     done
 }
 
-# Visual C++ 5.0 SP3 (cl/c2 11.00.7303, link 5.10.7303): CD 1's DevStudio/VC
-# command-line tools, headers and libraries (and MFC 4.2's MFC/INCLUDE and
-# MFC/LIB, with SP3's all/vc/mfc/lib laid over them), with the PDB writer from
-# SharedIDE, Service Pack 3's English compiler and linker (VC/BIN), its
-# run-time libraries and headers (all/vc) and its shared msdis100.dll and
-# mspdb50.dll laid over them, and msvcp50.dll (which
-# SP3's msdis100.dll needs) from VC/REDIST. SP3's cabinet set begins inside
-# vssp3_1.exe.
-build_500() {
-    local out="$1" x="$WORK/vc5" f
+# Visual C++ 5.0 RTM (cl 11.00.7022, link 5.00.7022): CD 1's DevStudio/VC
+# command-line tools, headers and libraries, MFC 4.2's MFC/INCLUDE and
+# MFC/LIB, the PDB writer and the disassembler that link.exe loads
+# (msdis100.dll) from SharedIDE, and msvcp50.dll (which msdis100.dll needs)
+# from VC/REDIST, all names lower-cased. build_500 lays Service Pack 3 over
+# it.
+build_500cd() {
+    local out="$1" x="$WORK/vc5cd" f
     fetch vc50-cd1.iso "$VC50D1_URL" "$VC50D1_SHA"
-    fetch vs97sp3.zip "$VS97SP3_URL" "$VS97SP3_SHA"
-    mkdir -p "$x/sp3" "$out"
+    rm -rf "$x"
+    mkdir -p "$x" "$out/MFC"
     bsdtar -xf "$DL/vc50-cd1.iso" -C "$x" DEVSTUDIO/VC/BIN DEVSTUDIO/VC/INCLUDE DEVSTUDIO/VC/LIB \
         DEVSTUDIO/VC/MFC/INCLUDE DEVSTUDIO/VC/MFC/LIB \
-        DEVSTUDIO/SHAREDIDE/BIN/MSPDB50.DLL DEVSTUDIO/VC/REDIST/MSVCP50.DLL
+        DEVSTUDIO/SHAREDIDE/BIN/MSPDB50.DLL DEVSTUDIO/SHAREDIDE/BIN/MSDIS100.DLL \
+        DEVSTUDIO/VC/REDIST/MSVCP50.DLL
     chmod -R u+w "$x"
-    mkdir -p "$out/MFC"
     for f in BIN INCLUDE LIB MFC/INCLUDE MFC/LIB; do mv "$x/DEVSTUDIO/VC/$f" "$out/$f"; done
-    cp "$x/DEVSTUDIO/SHAREDIDE/BIN/MSPDB50.DLL" "$x/DEVSTUDIO/VC/REDIST/MSVCP50.DLL" "$out/BIN/"
+    cp "$x/DEVSTUDIO/SHAREDIDE/BIN/MSPDB50.DLL" "$x/DEVSTUDIO/SHAREDIDE/BIN/MSDIS100.DLL" \
+        "$x/DEVSTUDIO/VC/REDIST/MSVCP50.DLL" "$out/BIN/"
+    chmod -R u+w "$out"
+    lowercase "$out/BIN" "$out/INCLUDE" "$out/LIB" "$out/MFC/INCLUDE" "$out/MFC/LIB"
+    rm -rf "$x"
+}
+
+# Visual C++ 5.0 SP3 (cl/c2 11.00.7303, link 5.10.7303): the RTM tree
+# (build_500cd) with Service Pack 3's English compiler and linker (VC/BIN),
+# its shared msdis100.dll and mspdb50.dll, its run-time libraries and
+# headers (all/vc) and its MFC libraries (all/vc/mfc/lib) laid over it.
+# SP3's cabinet set begins inside vssp3_1.exe.
+build_500() {
+    local out="$1" x="$WORK/vc5" f
+    fetch vs97sp3.zip "$VS97SP3_URL" "$VS97SP3_SHA"
+    build_500cd "$out"
+    rm -rf "$x"
+    mkdir -p "$x/sp3"
     bsdtar -xf "$DL/vs97sp3.zip" -C "$x/sp3"
     python3 - "$x/sp3/vssp3_1.exe" "$x/sp3/VSSP3_1.cab" <<'PY'
 import struct, sys
@@ -273,13 +290,11 @@ PY
     for f in 2 3 4 5 6 7 8 9; do mv "$x/sp3/vssp3_$f.cab" "$x/sp3/VSSP3_$f.cab"; done
     cabextract -q -d "$x/sp3/x" "$x/sp3/VSSP3_1.cab"
     for f in c1.dll c1xx.dll c2.exe cvpack.exe link.exe; do
-        cp "$x/sp3/x/VS97_SP3/enu/vc/bin/$f" "$out/BIN/$(echo $f | tr a-z A-Z)"
+        cp "$x/sp3/x/VS97_SP3/enu/vc/bin/$f" "$out/BIN/$f"
     done
     for f in msdis100.dll mspdb50.dll; do
-        cp "$x/sp3/x/VS97_SP3/all/shared/bin/$f" "$out/BIN/$(echo $f | tr a-z A-Z)"
+        cp "$x/sp3/x/VS97_SP3/all/shared/bin/$f" "$out/BIN/$f"
     done
-    chmod -R u+w "$out"
-    lowercase "$out/BIN" "$out/INCLUDE" "$out/LIB" "$out/MFC/INCLUDE" "$out/MFC/LIB"
     # SP3's run-time libraries and headers (all/vc: lib, include, bin's
     # cvtres.exe), over the CD's, lower-case like them
     cp "$x/sp3/x/VS97_SP3/all/vc/bin/cvtres.exe" "$out/BIN/"
@@ -964,6 +979,7 @@ build() {
     echo "== $name"
     rm -rf "$tmp"
     case "$name" in
+        msvc-5.00-7022) build_500cd "$tmp" ;;
         msvc-5.00-7303) build_500 "$tmp" ;;
         msvc-7.00-9466) build_7009466 "$tmp" ;;
         msvc-7.10-3077) build_7103077 "$tmp" ;;
@@ -1006,7 +1022,7 @@ for a in "$@"; do
     case "$a" in
         --force) FORCE=1 ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|msvc-6.00-8168-c1xx7307|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
+        msvc-5.00-7022|msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|msvc-6.00-8168-c1xx7307|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
             targets+=("$a") ;;
         *) die "unknown argument: $a (try --help)" ;;
     esac
