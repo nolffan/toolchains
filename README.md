@@ -189,6 +189,8 @@ only the 2.4 P98012 update (May and August 1998), the 3.0 98309 patch
 November 1998 disc has no compiler files. The VTune 2.5.2 packages of
 August 1998 (`TRYVTUNE.EXE`, `VTUNE252.EXE`) do not have the compiler.
 No VTune 3.0 CD (which had the 3.0 plug-in) was found.
+`docs/intel-compilers.md` lists all the searches, the leads and the
+beta builds that were found.
 
 ## Wanted: link 5.10.7287
 
