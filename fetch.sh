@@ -5,6 +5,7 @@
 #                           [msvc-6.00-8966] [msvc-6.00-9044] [msvc-6.00-8168-c1xx7307] [dxsdk-6.0] [dxsdk-8.0] [dxsdk-8.1] [dxsdk-9.0] [icl-2.4] [icl-3.0] [icl-4.0] [icl-4.5] [icl-5.0.1] [icl-6.0.078]
 #                           [icl-8.0.046] [icl-9.0.022] [directmusic-5.3.1.904]
 #                           [maxsdk-3.0] [maxsdk-4.0] [maxsdk-5.1] [maya-1.0-devkit] [maya-3.0-devkit] [maya-4.0-devkit]
+#                           [msvc-10.00-40219] [msvc-14.16-27054] [winsdk-7.1] [winsdk-10.0.19041] [dxsdk-2010-06]
 #
 # `make toolchain` runs this in the build container, which has every tool it
 # needs (curl, bsdtar, 7z, cabextract, unar, unshield, python3). With no names
@@ -97,6 +98,34 @@ DXSDK90_SHA=3825dec89efddf2501a66d50ccddc92030b5f9c9b207f9ade4c15ae16292a20a
 # Microsoft's download.
 DXFEB2010_URL='https://web.archive.org/web/20100205000000id_/https://download.microsoft.com/download/E/E/1/EE17FF74-6C45-4575-9CF4-7FC2597ACD18/directx_feb2010_redist.exe'
 DXFEB2010_SHA=f6d191e89a963d7cca34f169d30f49eab99c1ed3bb92da73ec43617caaa1e93f
+# Visual C++ 2010 SP1 (cl 16.00.40219): Microsoft's "Visual C++ 2010 SP1
+# Compiler Update for the Windows SDK 7.1" (KB2519277, March 2011). It holds
+# the whole compiler package, not a patch. For BloodRayne and BloodRayne 2.
+VC10SP1_URL='https://download.microsoft.com/download/7/5/0/75040801-126C-4591-BCE4-4CD1FD1499AA/VC-Compiler-KB2519277.exe'
+VC10SP1_SHA=46497a249dac03f8a6d6b4f4a737546246752ca751ae16c34127a1d784232645
+# The Windows SDK 7.1 (May 2010), the x86 disc: its headers, libraries and rc.
+WINSDK71_URL='https://download.microsoft.com/download/F/1/0/F10113F5-B750-4969-A255-274341AC6BCE/GRMSDK_EN_DVD.iso'
+WINSDK71_SHA=27cb38f76095c0acb9b558109f8693b39cbceb796856c15bd575f9e9d0b316c3
+# The DirectX SDK of June 2010, the last one: BloodRayne 2 links its
+# dinput8.lib and dxguid.lib.
+DXSDKJUN10_URL='https://download.microsoft.com/download/A/E/7/AE743F1F-632B-4809-87A9-AA1BB3458E31/DXSDK_Jun10.exe'
+DXSDKJUN10_SHA=705271dc83bfee54d9b94e028426e288d5f070784b7446d164f48ecfbb2a02cb
+# Visual C++ 2017 (cl 19.16.27054, x64): the packages of Visual Studio 2017
+# 15.9.87, with the SHA-256 that its manifest (VisualStudio.vsman) gives. For
+# BloodRayne Betrayal, whose compiler is 19.16.27045 (README.md, "Wanted").
+VS2017_PR='https://download.visualstudio.microsoft.com/download/pr'
+VS2017_PKGS="\
+vs2017-15.9.87-headers.vsix 3711d8f0-a82d-4a7e-a28d-aacdd736535a/425eafe779e747c4dc78821729b8073a/microsoft.visualcpp.crt.headers.vsix 5aa335488aca59ed221acea56f47f1457711d44081fee3d7a97acfda9904a116
+vs2017-15.9.87-crt-x64.vsix 540afcb9-22c7-4e2a-a139-405d1b7047fb/c71a55b328b47e044fc767dfbd4421aa/microsoft.visualcpp.crt.x64.desktop.vsix 13de82b70972a1b72e9d7137b830b175a7e0056cd710c02c372b06be5a3f8b31
+vs2017-15.9.87-crt-x64-store.vsix 6c1bc354-dadb-4c15-8ac8-44beae63e096/f511b234f2023b58fb21d6df51c45969/microsoft.visualcpp.crt.x64.store.vsix 8e30f67f0118d3ed4c82b7a44657126574da3c7a53012b3a0ae400cc17cb69c1
+vs2017-15.9.87-premium-x64.vsix 94d4a461-6613-44da-a5a8-a4bbffb73a2b/31341cd32c0e81945ad97e7b79a77424/microsoft.visualcpp.premium.tools.hostx64.targetx64.vsix 21b062410098d5f6bfcb1c6bcdf91acae3a5083e8c7f59f17e36471b2dd51d98
+vs2017-15.9.87-tools-x64.vsix 4ec86bdf-e72c-4d25-97c1-ec39b9811b0d/0aa9bb0f5696e3376575d6fa68fdeabe18e57f86c6ab68b23ec1e8668d8d0fe1/Microsoft.VisualCpp.Tools.HostX64.TargetX64.vsix 0aa9bb0f5696e3376575d6fa68fdeabe18e57f86c6ab68b23ec1e8668d8d0fe1
+vs2017-15.9.87-tools-x64-enu.vsix 4ec86bdf-e72c-4d25-97c1-ec39b9811b0d/819e75f154d5c2fb1e688425e39591340447c50eabfc56a49fdcfa401bb89b99/Microsoft.VisualCpp.Tools.HostX64.TargetX64.Resources.enu.vsix 819e75f154d5c2fb1e688425e39591340447c50eabfc56a49fdcfa401bb89b99
+"
+# The Windows SDK 10.0.19041, from Microsoft's NuGet packages.
+WINSDK10_URL='https://api.nuget.org/v3-flatcontainer'
+WINSDK10_SHA=35074cafacc99a47e87c25641f98e0952576487fe29607103f83d61540ad0523
+WINSDK10X64_SHA=ee8b7bc43ed58d17be795c8062ad32e355847aadad7dc8096cc04ccd1f2fdc2e
 # The Intel compilers, as collected at archive.org/details/intel-c-compilers.
 ICL_ITEM='https://archive.org/download/intel-c-compilers'
 ICL_URL="$ICL_ITEM/ICL.ver.4.0%20%28trial%20%26%20patch%29.English.rar"
@@ -192,8 +221,13 @@ declare -A TREE_SHA=(
     [maya-1.0-devkit]=ef34543d44b4e92ee793f10171da29a5c4d3e2d1b4596e048aa00d8eb1f51a4b
     [maya-3.0-devkit]=f48a4cff2fdd7d940376ed22ece6f7657e00d13fd0a77aa3efaad8bd9b392f88
     [maya-4.0-devkit]=a8c95d7e5bd252520ee8a3f5354a5390e894fbc983b62a5082a3651d514d3581
+    [msvc-10.00-40219]=6ac9fc08451a84c0f7ebc75e7ac7ce8ba75c10d868ba63070c1d9f5b1b494635
+    [msvc-14.16-27054]=fe9ba354da351b8ace727dc7008aa8f1fa0d9c1c72a850fb5fa3a6cdeac20bc6
+    [winsdk-7.1]=d62879953f6d4a4813c15100251819b8898c3e0cca2ec71169562bea8e4f5ede
+    [winsdk-10.0.19041]=7bcdd9f9f211a441b722b4ad1d7d99581bfe09a8727ff398d7a9a8fae3220a49
+    [dxsdk-2010-06]=31f53ba9f23edc57899d35c9d94e465d85507aacec7e6fa4c6ca481cae4c8ef3
 )
-ALL=(msvc-4.00-5270 msvc-4.10-6038 msvc-4.20-6166 msvc-5.00-7022 msvc-5.00-7153 msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 msvc-6.00-8168-c1xx7307 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-3.0 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit)
+ALL=(msvc-4.00-5270 msvc-4.10-6038 msvc-4.20-6166 msvc-5.00-7022 msvc-5.00-7153 msvc-5.00-7303 msvc-7.00-9466 msvc-7.10-3077 msvc-6.00-9782 msvc-6.00-8168 msvc-6.00-8447 msvc-6.00-8799 msvc-6.00-8966 msvc-6.00-9044 msvc-6.00-8168-c1xx7307 dxsdk-6.0 dxsdk-8.0 dxsdk-8.1 dxsdk-9.0 icl-2.4 icl-3.0 icl-4.0 icl-4.5 icl-5.0.1 icl-6.0.078 icl-8.0.046 icl-9.0.022 directmusic-5.3.1.904 maxsdk-3.0 maxsdk-4.0 maxsdk-5.1 maya-1.0-devkit maya-3.0-devkit maya-4.0-devkit msvc-10.00-40219 msvc-14.16-27054 winsdk-7.1 winsdk-10.0.19041 dxsdk-2010-06)
 # What each tree's build needs beyond curl, sha256sum and python3.
 declare -A NEEDS=(
     [msvc-4.00-5270]="bsdtar" [msvc-4.10-6038]="bsdtar" [msvc-4.20-6166]="bsdtar"
@@ -206,6 +240,7 @@ declare -A NEEDS=(
     [icl-4.5]="7z cabextract unar unshield" [icl-5.0.1]="unshield" [icl-6.0.078]="7z unshield" [icl-8.0.046]="7z"
     [icl-9.0.022]="7z" [directmusic-5.3.1.904]="7z cabextract"
     [maxsdk-3.0]="" [maxsdk-4.0]="" [maxsdk-5.1]="" [maya-1.0-devkit]="unshield" [maya-3.0-devkit]="unshield" [maya-4.0-devkit]="unshield"
+    [msvc-10.00-40219]="7z cabextract" [msvc-14.16-27054]="" [winsdk-7.1]="7z cabextract" [winsdk-10.0.19041]="" [dxsdk-2010-06]="7z"
 )
 
 die() { echo "toolchain: $*" >&2; exit 1; }
@@ -1069,6 +1104,137 @@ build_directmusic() {
     rm -rf "$x"
 }
 
+# msi_files MSI CAB OUT SED: unpack a Windows Installer package's files, each
+# to the path that the sed script SED makes of its install path. A path that
+# the script deletes is left out.
+msi_files() {
+    local msi="$1" cabs="$2" out="$3" script="$4" x="$WORK/msi" c key path rel
+    rm -rf "$x"
+    mkdir -p "$x/streams" "$x/cab"
+    7z x -y -o"$x/streams" "$msi" >/dev/null
+    for c in $cabs; do cabextract -q -d "$x/cab" "$c" 2>/dev/null; done
+    python3 -I "$TC/msi.py" "$x/streams" >"$x/files"
+    while IFS=$'\t' read -r key _ path; do
+        rel="$(sed -nE "$script" <<<"$path")"
+        [ -n "$rel" ] || continue
+        mkdir -p "$out/$(dirname "$rel")"
+        cp "$x/cab/$key" "$out/$rel"
+    done <"$x/files"
+    chmod -R u+w "$out"
+    rm -rf "$x"
+}
+
+# Visual C++ 2010 SP1: VC/bin (the x86 compiler), include/ and lib/, with the
+# PDB writer (Common7/IDE) and the runtime DLLs (System) in bin/. Not taken:
+# the x64 and Itanium tools and libraries, the managed-code headers and
+# libraries, the libraries' .pdb files, and the CRT source. The package lacks
+# ammintrin.h, which its own intrin.h includes: an empty one takes its place.
+build_msvc10() {
+    local out="$1" x="$WORK/vc10"
+    fetch vc10sp1-KB2519277.exe "$VC10SP1_URL" "$VC10SP1_SHA"
+    mkdir -p "$x" "$out"
+    7z x -y -o"$x" "$DL/vc10sp1-KB2519277.exe" vc_stdx86.msi vc_stdx86.cab >/dev/null
+    msi_files "$x/vc_stdx86.msi" "$x/vc_stdx86.cab" "$out" '
+        /\/(cliext|msclr)\//d; /\/lib\/.*(\.pdb|(msvcm|msvcu|ptrustm|ptrustu)[a-z]*\.lib)$/d
+        s,^Program Files/Microsoft Visual Studio 10\.0/VC/((bin(/1033)?|lib)/[^/]*)$,\1,p; t
+        s,^Program Files/Microsoft Visual Studio 10\.0/VC/(include/.*)$,\1,p; t
+        s,^Program Files/Microsoft Visual Studio 10\.0/Common7/IDE/(ms[a-z0-9]*\.(dll|exe))$,bin/\1,p; t
+        s,^Win/System/(ms[a-z0-9]*\.dll)$,bin/\1,p'
+    [ ! -e "$out/include/ammintrin.h" ] || die "msvc-10.00-40219: ammintrin.h is there after all"
+    cat >"$out/include/ammintrin.h" <<'H'
+/* toolchain/fetch.sh wrote this file: it is not Microsoft's. The intrin.h of
+   KB2519277 includes ammintrin.h (the AMD XOP and FMA4 intrinsics), but the
+   package does not have it. This one declares nothing. */
+#pragma once
+H
+    rm -rf "$x"
+}
+
+# The Windows SDK 7.1: Include/, Lib/ (x86) and the resource compiler.
+build_winsdk71() {
+    local out="$1" x="$WORK/winsdk71" d
+    fetch winsdk71-GRMSDK_EN_DVD.iso "$WINSDK71_URL" "$WINSDK71_SHA"
+    mkdir -p "$x" "$out"
+    7z x -y -o"$x" "$DL/winsdk71-GRMSDK_EN_DVD.iso" Setup/WinSDKBuild Setup/WinSDKWin32Tools >/dev/null
+    for d in WinSDKBuild WinSDKWin32Tools; do
+        msi_files "$x/Setup/$d/${d}_x86.msi" "$(echo "$x/Setup/$d"/cab*.cab)" "$out" '
+            s,^Program Files/Microsoft SDKs/Windows/v7\.1/(Include/.*|Lib/[^/]*)$,\1,p; t
+            s,^Program Files/Microsoft SDKs/Windows/v7\.1/(Bin/(rc\.exe|rcdll\.dll))$,\1,Ip'
+    done
+    rm -rf "$x"
+}
+
+# The DirectX SDK of June 2010: Include/ and Lib/x86/, as shipped.
+build_dxsdkjun10() {
+    local out="$1" x="$WORK/dxjun10"
+    fetch DXSDK_Jun10.exe "$DXSDKJUN10_URL" "$DXSDKJUN10_SHA"
+    mkdir -p "$x" "$out/Lib"
+    7z x -y -o"$x" "$DL/DXSDK_Jun10.exe" DXSDK/Include DXSDK/Lib/x86 >/dev/null
+    mv "$x/DXSDK/Include" "$out/"
+    mv "$x/DXSDK/Lib/x86" "$out/Lib/"
+    chmod -R u+w "$out"
+    rm -rf "$x"
+}
+
+# take_zip ZIP OUT REGEX REPLACEMENT [REGEX REPLACEMENT]...: the files of a zip
+# (a .vsix or a .nupkg) whose whole name matches a REGEX, each to the path
+# that its REPLACEMENT gives. An empty REPLACEMENT leaves the file out. The
+# first REGEX that matches decides.
+take_zip() {
+    python3 -I - "$@" <<'PY'
+import os, re, sys, urllib.parse, zipfile
+z, out, rules = zipfile.ZipFile(sys.argv[1]), sys.argv[2], sys.argv[3:]
+for n in z.namelist():
+    name = urllib.parse.unquote(n)
+    for rx, to in zip(rules[::2], rules[1::2]):
+        m = re.fullmatch(rx, name, re.I)
+        if m:
+            break
+    else:
+        continue
+    if not to or name.endswith('/'):
+        continue
+    dest = os.path.normpath(os.path.join(out, m.expand(to)))
+    if not dest.startswith(os.path.normpath(out) + os.sep):
+        sys.exit('unsafe path in %s: %s' % (sys.argv[1], n))
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(dest, 'wb') as f:
+        f.write(z.read(n))
+PY
+}
+
+# Visual C++ 2017, x64 tools for x64: bin/, include/ and lib/. Not taken: the
+# managed-code headers and libraries, the libraries' .pdb files, and vctip.exe
+# with its DLLs, which cl.exe starts to send telemetry.
+build_msvc1416() {
+    local out="$1" f u s t='Contents/VC/Tools/MSVC/14\.16\.27023'
+    mkdir -p "$out"
+    while read -r f u s; do
+        [ -n "$f" ] || continue
+        fetch "$f" "$VS2017_PR/$u" "$s"
+        take_zip "$DL/$f" "$out" \
+            "$t/include/(cliext|msclr)/.*" '' \
+            "$t/lib/x64/(.*\.pdb|(msvcm|msvcu|ptrustm|ptrustu)[a-z]*\.lib)" '' \
+            "$t/bin/Hostx64/x64/(vctip\..*|(Microsoft|System|Newtonsoft)\..*)" '' \
+            "$t/bin/Hostx64/x64/(.*)" 'bin/\1' \
+            "$t/include/(.*)" 'include/\1' \
+            "$t/lib/x64/([^/]*)" 'lib/\1'
+    done <<<"$VS2017_PKGS"
+}
+
+# The Windows SDK 10.0.19041: Include/{shared,um,ucrt}, Lib/{um,ucrt} (x64) and
+# the resource compiler. Not taken: WinRT.
+build_winsdk10() {
+    local out="$1" p=microsoft.windows.sdk.cpp v=10.0.19041.5
+    mkdir -p "$out"
+    fetch "$p.$v.nupkg" "$WINSDK10_URL/$p/$v/$p.$v.nupkg" "$WINSDK10_SHA"
+    fetch "$p.x64.$v.nupkg" "$WINSDK10_URL/$p.x64/$v/$p.x64.$v.nupkg" "$WINSDK10X64_SHA"
+    take_zip "$DL/$p.$v.nupkg" "$out" \
+        'c/Include/10\.0\.19041\.0/((shared|um|ucrt)/.*)' 'Include/\1' \
+        'c/bin/10\.0\.19041\.0/x64/(rc\.exe|rcdll\.dll)' 'bin/\1'
+    take_zip "$DL/$p.x64.$v.nupkg" "$out" 'c/(um|ucrt)/x64/(.*\.lib)' 'Lib/\1/\2'
+}
+
 build() {
     local name="$1" dest="$TC/$1" tmp="$WORK/out-$1" got
     if [ -e "$dest" ]; then
@@ -1116,6 +1282,11 @@ build() {
         maya-1.0-devkit) build_mayadevkit "$tmp" maya_1.0.iso "$MAYA10_URL" "$MAYA10_SHA" DATA1.CAB ;;
         maya-3.0-devkit) build_mayadevkit "$tmp" maya30.iso "$MAYA30_URL" "$MAYA30_SHA" MAYA ;;
         maya-4.0-devkit) build_mayadevkit "$tmp" maya40.iso "$MAYA40_URL" "$MAYA40_SHA" "" ;;
+        msvc-10.00-40219) build_msvc10 "$tmp" ;;
+        msvc-14.16-27054) build_msvc1416 "$tmp" ;;
+        winsdk-7.1)     build_winsdk71 "$tmp" ;;
+        winsdk-10.0.19041) build_winsdk10 "$tmp" ;;
+        dxsdk-2010-06)  build_dxsdkjun10 "$tmp" ;;
     esac
     got=$(tree_sha "$tmp")
     [ "$got" = "${TREE_SHA[$name]}" ] \
@@ -1130,7 +1301,7 @@ for a in "$@"; do
     case "$a" in
         --force) FORCE=1 ;;
         -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        msvc-4.00-5270|msvc-4.10-6038|msvc-4.20-6166|msvc-5.00-7022|msvc-5.00-7153|msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|msvc-6.00-8168-c1xx7307|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-3.0|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit)
+        msvc-4.00-5270|msvc-4.10-6038|msvc-4.20-6166|msvc-5.00-7022|msvc-5.00-7153|msvc-5.00-7303|msvc-7.00-9466|msvc-7.10-3077|msvc-6.00-9782|msvc-6.00-8168|msvc-6.00-8447|msvc-6.00-8799|msvc-6.00-8966|msvc-6.00-9044|msvc-6.00-8168-c1xx7307|dxsdk-6.0|dxsdk-8.0|dxsdk-8.1|dxsdk-9.0|icl-2.4|icl-3.0|icl-4.0|icl-4.5|icl-5.0.1|icl-6.0.078|icl-8.0.046|icl-9.0.022|directmusic-5.3.1.904|maxsdk-3.0|maxsdk-4.0|maxsdk-5.1|maya-1.0-devkit|maya-3.0-devkit|maya-4.0-devkit|msvc-10.00-40219|msvc-14.16-27054|winsdk-7.1|winsdk-10.0.19041|dxsdk-2010-06)
             targets+=("$a") ;;
         *) die "unknown argument: $a (try --help)" ;;
     esac

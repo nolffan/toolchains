@@ -29,6 +29,8 @@ four compiler executables exist before it starts.
 | `msvc-5.00-7303/` | Microsoft Visual C++ 5.0 with Visual Studio 97 Service Pack 3: `BIN/` (`cl.exe`, back end `c2.exe` 11.00.7303, `link.exe` 5.10.7303, the PDB writer, `msvcrt.dll` 5.00.7303 for the linker), `INCLUDE/`, `LIB/` (SP3's C runtime) and `MFC/` (MFC 4.2: `INCLUDE/`, and `LIB/` with SP3's `nafxcw.lib` and the other libraries) | LithRez 1.00 and TProcessor's StdLith and zlib (lithtools); Shogo and Blood II (their C runtime, and MFC in `Shogo.exe`, `ShogoSrv.exe`, `BLOOD2.EXE` and `cdaudio.dll`) | 117 MB |
 | `msvc-7.00-9466/` | Microsoft Visual C++ .NET 2002 (7.0) command-line tools: `bin/` (`cl.exe`, back end `c2.dll` 13.00.9466, `link.exe` 7.00.9466, `lib.exe`, `ml.exe`, `rc.exe`, the PDB writer and the `msvcr70`/`msvcp70` DLLs they run on), `include/`, `lib/` (CRT), `atlmfc/` (ATL 7.0, MFC 7.0 static and DLL libraries) and `PlatformSDK/` (`include/`, `lib/`) | Delta Force: Black Hawk Down's `pack.exe` and `UPDATE.EXE` (their Rich headers name 13.00.9466 and link 7.00) | 235 MB |
 | `msvc-7.10-3077/` | Microsoft Visual C++ .NET 2003 (7.1) command-line tools: `bin/` (`cl.exe`, back end `c2.dll` 13.10.3077, `link.exe` 7.10.3077, `lib.exe`, `ml.exe`, `rc.exe`, the PDB writer and the `msvcr71`/`msvcp71` DLLs they run on), `include/`, `lib/` (CRT), `atlmfc/` (ATL 7.1, MFC 7.1 static and DLL libraries) and `PlatformSDK/` (`include/`, `lib/`) | Contract J.A.C.K.: every Monolith binary of it (their Rich headers name 13.10.3077 throughout) | 235 MB |
+| `msvc-10.00-40219/` | Microsoft Visual C++ 2010 SP1 (10.0) command-line tools, x86: `bin/` (`cl.exe`, back end `c2.dll` 16.00.40219, `link.exe` 10.00.40219, `lib.exe`, `ml.exe`, the PDB writer and the `msvcr100`/`msvcp100` DLLs), `include/`, `lib/` (CRT). No MFC or ATL | BloodRayne and BloodRayne 2, the *Terminal Cut* editions (bloodraynesrc) | 108 MB |
+| `msvc-14.16-27054/` | Microsoft Visual C++ 2017 (15.9.87) command-line tools, x64 for x64: `bin/` (`cl.exe`, back end `c2.dll` 19.16.27054, `link.exe` 14.16.27054, `lib.exe`, `ml64.exe`, the PDB writer and the runtime DLLs), `include/`, `lib/` (CRT). It needs 64-bit Wine | BloodRayne Betrayal: Fresh Bites (bloodraynesrc). Its own compiler is 19.16.27045: see "Wanted: Visual C++ 19.16.27045" | 214 MB |
 | `msvc-6.00-9782/` | Microsoft Visual C++ 6.0 SP6 command-line tools, portable layout: `VC98/` (`Bin/CL.EXE`, back end `C2.DLL` 12.00.9782, `LINK.EXE`, `LIB.EXE`, headers, CRT and MFC libraries) and `Common/MSDev98/Bin/` (`RC.EXE`) | the default compiler (game DLLs, `NOLF.exe`, `sres.dll`), and the linker, librarian and resource compiler for everything but `ltmsg.dll` | 176 MB |
 | `msvc-6.00-8799/` | Visual C++ 6.0 SP4 compiler (`BIN/cl.exe` 12.00.8804, back end `c2.dll` 12.00.8799), linker and librarian, with its own `INCLUDE/`, `LIB/`, `MFC/` | the 21 objects of Delta Force: Black Hawk Down's `dfbhd.exe` that its Rich header names as build 8799 (dfsrc) | 132 MB |
 | `msvc-6.00-8966/` | Visual C++ 6.0 SP5 compiler (`BIN/cl.exe` 12.00.8804, back end `c2.dll` 12.00.8966), linker and librarian, with its own `INCLUDE/`, `LIB/`, `MFC/` | NOLF2's game DLLs, launcher and dedicated server (their Rich headers name C++ build 8966) | 132 MB |
@@ -40,6 +42,9 @@ four compiler executables exist before it starts.
 | `dxsdk-8.0/` | Microsoft DirectX 8.0 SDK (November 2000): `include/`, `lib/` and `dxreadme.txt` | Die Hard: Nakatomi Plaza's and KISS Psycho Circus 1.13's engines, AvP2's `d3d.ren`: the static `d3dx8.lib` (cl 13.00.8830 objects) and the import libraries (tool 0x25, build 8755) their Rich headers name | 12 MB |
 | `dxsdk-8.1/` | Microsoft DirectX 8.1 SDK (October 2001): `include/`, `lib/` and `DXReadme.txt` | NOLF2's launcher (`d3d8.h`, `d3d8.lib`) and the DirectInput 8 headers of the game DLLs | 17 MB |
 | `dxsdk-9.0/` | Microsoft DirectX 9.0 SDK (December 2002): `Include/`, `Lib/` and `dxreadme.htm` | Tron 2.0's engine: `d3d9.h`, and the static `d3dx9.lib` its `Lithtech.exe` links (D3D_SDK_VERSION 31; its objects' compilers, cl 13.00.9178, 13.10.2067 and masm 6.14.8444, are the engine's Rich header's) | 30 MB |
+| `dxsdk-2010-06/` | Microsoft DirectX SDK, June 2010 (the last one): `Include/`, `Lib/x86/` | BloodRayne 2 (its `dinput8.lib` and `dxguid.lib`) | 13 MB |
+| `winsdk-7.1/` | Microsoft Windows SDK 7.1 (May 2010): `Include/`, `Lib/` (x86), `Bin/RC.Exe` | with `msvc-10.00-40219`: BloodRayne and BloodRayne 2 | 120 MB |
+| `winsdk-10.0.19041/` | Microsoft Windows SDK 10.0.19041: `Include/` (`shared/`, `um/`, `ucrt/`), `Lib/` (`um/`, `ucrt/`, x64), `bin/rc.exe`; no WinRT | with `msvc-14.16-27054`: BloodRayne Betrayal (its PDB names this SDK) | 312 MB |
 | `maxsdk-3.0/` | 3ds Max 3 SDK: `include/`, `lib/` (`MAX_RELEASE` 3000, API 7) | talon: the LithTech 3ds Max plug-ins' `*30` builds (AvP2 Tools Update 2) | 6.7 MB |
 | `maxsdk-4.0/` | 3ds Max 4 SDK, from the 4.2 SDK: `include/`, `lib/` (`MAX_RELEASE` 4000, API 8) | talon: the 3ds Max plug-ins' `*40` builds | 8.0 MB |
 | `maxsdk-5.1/` | 3ds Max 5.1 SDK, from the 5.0 SDK: `include/`, `lib/` (`MAX_RELEASE` 5100, API 8) | dfsrc: Delta Force: Black Hawk Down's 3ds Max 5.1 ASCII exporter, `nlascexp.dle` | 8.8 MB |
@@ -56,7 +61,7 @@ four compiler executables exist before it starts.
 | `icl-9.0.022/` | Intel C++ Compiler 9.0 (build 20050809Z), same layout | candidates for testing, not used by the build | 37 MB |
 | `directmusic-5.3.1.904/` | Microsoft DirectMusic from DirectX 9.0c: `dmband`, `dmcompos`, `dmime`, `dmloader`, `dmscript`, `dmstyle`, `dmsynth`, `dmusic`, `dswave`.dll, with `SHA256SUMS`. File versions 5.3.1.904 (`dmime`, `dmusic`) and 5.3.0.900 (the rest); the directory is named after the newest | not a compiler: the modern build installs them in the game directory, renamed `ms_<name>.dll`, so the music plays under Wine and Proton without winetricks (nolfsrc `src/modern/directmusic/README.md`) | 0.7 MB |
 
-About 1,855 MB in all.
+About 2,620 MB in all.
 
 Which revision built which retail binary, and the evidence for each, is in
 each game's own `progress/COMPILERS.md` (nolfsrc's for NOLF, nolf2src's,
@@ -81,6 +86,8 @@ different (though working) code.
 | `msvc-5.00-7303/` | 11.00.7022 (SP3 has no new `cl.exe`; c1xx 11.00.7307) | c2.exe **11.00.7303**, link 5.10.7303 | VC5 + VS97 SP3 (lithrez.exe, TProcessor.exe: no Rich header, linker 5.10) |
 | `msvc-7.00-9466/` | 13.00.9466 | **13.00.9466** | VS.NET 2002 RTM |
 | `msvc-7.10-3077/` | 13.10.3077 | **13.10.3077** | VS.NET 2003 RTM |
+| `msvc-10.00-40219/` | 16.00.40219.01 | **16.00.40219** | VS 2010 SP1 |
+| `msvc-14.16-27054/` | 19.16.27054 | **19.16.27054** | VS 2017 15.9.87 |
 | `msvc-6.00-8168/` | 12.00.8168 | **12.00.8168** | VC6 RTM |
 | `msvc-6.00-8447/` | 12.00.8168 | **12.00.8447** | VC6 SP3 |
 | `msvc-6.00-8799/` | 12.00.8804 | **12.00.8799** | VC6 SP4 |
@@ -108,6 +115,11 @@ the one that decides codegen -- check it, not the banner. Each game's
 |---|---|
 | `msvc-7.00-9466` | Visual Studio .NET 2002 Professional, February 2002 (RTM): Disc 1 ([archive.org](https://archive.org/details/X08-65717)), Disc 2 ([archive.org](https://archive.org/details/X08-65718)) and Disc 3 ([archive.org](https://archive.org/details/X08-65719)), each a 7z of a raw MDF image; `fetch.sh` reads the 2,448-byte sectors as a plain ISO. `Vc7/` lies uncompressed but is divided between the discs: Disc 1 has `bin/`, `atlmfc/` and most of `include/` and `lib/`; Disc 2 has 42 C headers; Disc 3 has `undname.exe` and `kernel32.lib`. `fetch.sh` merges the three and compares the result with the `Vc7` file list of `vs_setup.msi`. `mspdb70.dll` and `msobj10.dll` are `Common7/IDE`'s, `msvcr70.dll` and `msvcp70.dll` `Win/System`'s. The Platform SDK comes from the merge-module cabinets stored in `vs_setup.msi`, placed by `msi.py`; its `Include`/`include` and `Lib`/`lib` directories are lower-cased. Only the tools the build needs are kept from `bin/`. |
 | `msvc-7.10-3077` | Visual Studio .NET 2003 Professional, May 2003: Disc 1 ([archive.org](https://archive.org/details/X09-46364), a 7z of a raw MDF image; `fetch.sh` reads its 2,448-byte sectors as a plain ISO) and Disc 2 ([archive.org](https://archive.org/details/microsoft-visual-studio-.-net-2003-professional-disc-2), an ISO). `Vc7/{bin,include,lib,atlmfc}` lie uncompressed on the discs (Disc 2 adds `mfc71.lib` and the other MFC DLL import libraries, and `msobj71.dll`); `mspdb71.dll` is `Common7/IDE`'s, `msvcr71.dll` and `msvcp71.dll` `Win/System`'s. The Platform SDK setup installs under `Vc7/PlatformSDK` comes from the merge-module cabinets stored in `vs_setup.msi`, placed by `msi.py`; its `Include`/`include` and `Lib`/`lib` directories are lower-cased. Only the tools the build needs are kept from `bin/`. Under Wine, the C++ front end needs the native runtime DLLs beside it: with Wine's builtin `msvcp71` it never finishes. |
+| `msvc-10.00-40219` | Microsoft's "Visual C++ 2010 SP1 Compiler Update for the Windows SDK 7.1", KB2519277 ([download.microsoft.com](https://download.microsoft.com/download/7/5/0/75040801-126C-4591-BCE4-4CD1FD1499AA/VC-Compiler-KB2519277.exe)). It holds the whole compiler package (`vc_stdx86.msi`), not a patch; `msi.py` places the files. `VC/{bin,include,lib}`, the PDB writer of `Common7/IDE` and the runtime DLLs of `Win/System`. Without the x64 and Itanium parts, the managed-code headers and libraries, the libraries' `.pdb` files and the CRT source. **`include/ammintrin.h` is not Microsoft's**: the package's own `intrin.h` includes it, but the package does not have it. `fetch.sh` writes one that declares nothing (it is for AMD's XOP and FMA4 instructions). `libscan.py` finds 1,134 functions of this `libcmt.lib` at exactly one address in BloodRayne's `rayne1.exe`, and 1,117 in BloodRayne 2's `rayne2.exe`. |
+| `msvc-14.16-27054` | The x64 packages (`.vsix`) of Visual Studio 2017 15.9.87, from Microsoft, with the SHA-256 that the release's manifest gives: `Tools.HostX64.TargetX64` (27054) and its English resources, `Premium.Tools.HostX64.TargetX64` (27023), `CRT.Headers` (27033), `CRT.x64.Desktop` and `CRT.x64.Store` (27032; the second has `msvcrt.lib` and `oldnames.lib`). Without the managed-code headers and libraries, the `.pdb` files, and `vctip.exe` with its DLLs, which `cl.exe` starts to send telemetry. |
+| `winsdk-7.1` | The x86 disc of the Windows SDK 7.1 ([download.microsoft.com](https://download.microsoft.com/download/F/1/0/F10113F5-B750-4969-A255-274341AC6BCE/GRMSDK_EN_DVD.iso)): `Include`, `Lib` (x86) and the resource compiler, out of the packages `WinSDKBuild` and `WinSDKWin32Tools`. |
+| `winsdk-10.0.19041` | Microsoft's NuGet packages `Microsoft.Windows.SDK.CPP` and `Microsoft.Windows.SDK.CPP.x64` 10.0.19041.5 ([nuget.org](https://www.nuget.org/packages/Microsoft.Windows.SDK.CPP/10.0.19041.5)): `Include/{shared,um,ucrt}`, `Lib/{um,ucrt}` for x64, and the x64 `rc.exe`. |
+| `dxsdk-2010-06` | `DXSDK/Include` and `DXSDK/Lib/x86` of `DXSDK_Jun10.exe` ([download.microsoft.com](https://download.microsoft.com/download/A/E/7/AE743F1F-632B-4809-87A9-AA1BB3458E31/DXSDK_Jun10.exe)). `compid.py` gives build 30319 (C++, 0xab766f) for `dxguid.lib` and build 30729 (0x837809, 0x937809) for `dinput8.lib`: rows of `rayne2.exe`. |
 | `msvc-4.00-5270` | `MSVC40.iso` (the Visual C++ 4.0 Subscription CD, 1995) of archive.org's [msvc4x](https://archive.org/details/msvc4x): `MSDEV/{BIN,INCLUDE,LIB,MFC/INCLUDE,MFC/LIB}`, without `MSDEV/BIN/IDE` (the IDE's packages), and `MSDEV/REDIST/MSVCRT40.DLL` in `BIN/` (see "Native msvcrt.dll under Wine"). The files lie uncompressed on the disc. Names lower-cased. VC 4.x objects have no `@comp.id`, and `c1xx.exe` and `c2.exe` give only "10.00" as their version: the banner of `cl.exe` gives the build. |
 | `msvc-4.10-6038` | MSDN July 1996, Disc 2, Visual C++ 4.1 ([archive.org](https://archive.org/details/MSDN_July_1996_Disc_2_Visual_C_4.1)), as for `msvc-4.00-5270`. The 4.1a and 4.1b patches (`VC41A.EXE`, `VC41B.EXE` in `Softlib/MSLFILES` of archive.org's [Softlib_2011](https://archive.org/details/Softlib_2011)) have no `cl.exe`, `c1xx.exe`, `c2.exe` or `link.exe`: they change MFC, headers, libraries and IDE files only. |
 | `msvc-4.20-6166` | `MSVC42EE1.iso` (Visual C++ 4.2 Enterprise Edition, disc 1) of [msvc4x](https://archive.org/details/msvc4x), as for `msvc-4.00-5270`, with `MSDEV/REDIST/MSVCRT.DLL` in `BIN/` too: the 4.2 `msvcrt40.dll` forwards to it. The 4.2b patch (`VC42B.EXE`, September 1996, in the same `Softlib/MSLFILES`) changes MFC, the SDK headers and libraries and some IDE files, not `cl.exe`, `c1xx.exe`, `c2.exe` or `link.exe`; its files are binary patches (`.RTP`) that only its own Windows patch program applies, so no tree has them. Microsoft's article Q156934 names only the 4.2a and 4.2b patches: no 4.2c was found. |
@@ -164,6 +176,28 @@ with `msvc-4.00-5270` and `msvc-4.10-6038`. The 4.2 `msvcrt40.dll` sends
 its functions to `msvcrt.dll`, so `msvc-4.20-6166` also has `msvcrt.dll`
 4.20.6201 in `BIN/`: use `WINEDLLOVERRIDES='msvcrt40,msvcrt=n'`. The log
 of `WINEDEBUG=+loaddll` must show the DLLs of `BIN\` as `native`.
+
+## Wanted: Visual C++ 19.16.27045
+
+The PDB of BloodRayne Betrayal: Fresh Bites (linked 2021-11-06) names the
+compiler 19.16.27045.0 (toolset 14.16.27023) for the game's own code. It is a
+servicing release of Visual Studio 2017 15.9 from before November 2021.
+`msvc-14.16-27054` is a later one, with the same headers. Microsoft's
+manifest gives only the packages of the newest release (15.9.87).
+
+| Source | Toolset |
+|---|---|
+| Microsoft's 15.9 channel, 2026-12 | 27054 |
+| archive.org `vs2017c_offline` | 27051 |
+| The `vs_BuildTools.exe` of 15.9.40 (Chocolatey's package 15.9.40.0 links to it) | none: it names only the channel, which gives the newest release |
+
+Not examined: the Wayback Machine's captures of
+`https://aka.ms/vs/15/release/channel`, if it has any (it refused our
+requests). One of 2021 would name the manifest that has the package.
+
+If you have an offline layout of Visual Studio 2017 15.9 from 2020 or 2021,
+please open an issue on this repository. The package is
+`Microsoft.VisualCpp.Tools.HostX64.TargetX64`, version 14.16.27045.
 
 ## Wanted: Intel C++ 5.0
 
